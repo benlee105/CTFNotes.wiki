@@ -14,7 +14,10 @@
 ## Unique Values in Fields
 To look for unique values in fields
 1. Perform your query
-2. Then click Field Analysis
+2. Then click Field statistics
+
+<img width="212" height="67" alt="image" src="https://github.com/user-attachments/assets/73d8ee91-789e-4ce2-9fba-802f7b771597" />
+
 
 ## Difference in searching with " " and no " "
 - You may face different number of hits when using " " and no " "
