@@ -614,28 +614,28 @@ Assuming a baseline from a clean machine has already been generated
 
 **First, get your current PC baseline**
 
-Get-Service \| Select-Object -ExpandProperty Name \| Out-File
-services.txt
+`Get-Service \| Select-Object -ExpandProperty Name \| Out-File
+services.txt`  
 
-Get-ScheduledTask \| Select-Object -ExpandProperty TaskName \| Out-File
-scheduledtasks.txt
+`Get-ScheduledTask \| Select-Object -ExpandProperty TaskName \| Out-File
+scheduledtasks.txt`  
 
-Get-LocalUser \| Select-Object -ExpandProperty Name \| Out-File
-localusers.txt
+`Get-LocalUser \| Select-Object -ExpandProperty Name \| Out-File
+localusers.txt`  
 
 **Second, put the output into a variable**
 
-\$servicebaseline = Get-Content services.txt
+`\$servicebaseline = Get-Content services.txt`  
 
-\$cleanmachineservices = Get-Content cleanmachineservices.txt
+`\$cleanmachineservices = Get-Content cleanmachineservices.txt`  
 
 **Third, Compare.**
 
-Compare-Object \$servicebaseline \$cleanmachineservices
+`Compare-Object \$servicebaseline \$cleanmachineservices`  
 
 Look for “SideIndicator” that indicates that something is different.
 
 **If comparing file content**
 
-Compare-Object -ReferenceObject (Get-Content -Path .\before.txt)
--DifferenceObject (Get-Content -Path .\after.txt)
+`Compare-Object -ReferenceObject (Get-Content -Path .\before.txt)
+-DifferenceObject (Get-Content -Path .\after.txt)`  
