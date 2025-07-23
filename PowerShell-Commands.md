@@ -1,5 +1,3 @@
-**Windows Notes**
-
 ## Alternate Data Streams commands
 
 <table>
