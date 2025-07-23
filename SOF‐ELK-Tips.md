@@ -23,3 +23,9 @@ To look for unique values in fields
 - You may face different number of hits when using " " and no " "
 - This is because certain fields are text based. Logstash processes text fields and you may get behaviour differences.
 - Don't use " " for less stringent searches
+  
+**Without " "**  
+<img width="272" height="114" alt="image" src="https://github.com/user-attachments/assets/b78529e3-dd62-483a-a5ea-4a4f45feb298" />
+  
+**With " "**  
+<img width="278" height="105" alt="image" src="https://github.com/user-attachments/assets/7024eca1-59bc-46f7-8ae3-77c75a7afe96" />
