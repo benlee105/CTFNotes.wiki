@@ -1,3 +1,183 @@
+## Volatility3 Memory Analysis commands
+
+<table>
+<colgroup>
+<col style="width: 48%" />
+<col style="width: 51%" />
+</colgroup>
+<thead>
+<tr>
+<th><strong>Command</strong></th>
+<th><strong>Tips</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vol -q -f xxx.mem windows.netscan.NetScan</td>
+<td>Scan windows memory for network connections</td>
+</tr>
+<tr>
+<td>vol -q -f xxx.mem windows.pstree.PsTree</td>
+<td>List process in tree</td>
+</tr>
+<tr>
+<td>vol -q -f xxx.mem windows.pslist.PsList</td>
+<td>List process in list</td>
+</tr>
+<tr>
+<td>vol -q -f xxx.mem windows.cmdline.CmdLine</td>
+<td>List command lines in process memory</td>
+</tr>
+<tr>
+<td>vol -q -f xxx.mem windows.filescan.FileScan</td>
+<td>List files</td>
+</tr>
+<tr>
+<td>vol -q -f xxx.mem windows.dlllist.DllList</td>
+<td>List DLLs</td>
+</tr>
+<tr>
+<td>vol -q -f xxx.mem windows.pstree.malfind</td>
+<td>List potential malicious content in memory. Look for PAGE_EXECUTE_READWRITE, MZ at start of file header, weird process name & weird parent process.</td>
+</tr>
+</tr>
+<tr>
+<td><p>for plugin in</p>
+<p>windows.netscan.NetScan windows.pstree.PsTree</p>
+<p>windows.pslist.PsList windows.cmdline.CmdLine
+windows.filescan.FileScan windows.dlllist.DllList; do vol -q -f xxx.mem
+$plugin &gt; IH.$plugin.txt; done</p></td>
+<td>Combine all of them to output to separate files</td>
+</tr>
+<tr>
+<td>strings xxx.mem &gt; IH-strings-ASCII.txt</td>
+<td>Extract all ASCII strings in memdump</td>
+</tr>
+<tr>
+<td>strings -e l xxx.mem &gt; IH-strings-UL16</td>
+<td><p>Extract all Unicode 16 bit little endian strings</p>
+<p>-e L , but its small l</p></td>
+</tr>
+<tr>
+<td>strings -e b xxx.mem &gt; IH-strings-UB16</td>
+<td>Extract all Unicode 16 bit big endian strings</td>
+</tr>
+<tr>
+<td>grep -i -h ‘windows\\system32\\analytics’ IH-strings*.txt | sort
+-u</td>
+<td><p>-i for case insensitive</p>
+<p>-h for omitting file name info</p></td>
+</tr>
+<tr>
+<td>grep -C 5 xxx.exe IH-windows.dlllist.DllList.txt</td>
+<td>-C 5 to show 5 lines of context before and after each string
+match</td>
+</tr>
+</tbody>
+</table>
+
+## Wireshark
+
+### Wireshark Tips
+
+- Look at Statistics > Protocol Hierarchy to get a feel of protocols in use
+
+- Look at Statistics > Conversations to get a feel of traffic flow.
+
+- Look at Statistics > Endpoints to look at endpoints.
+
+- Click Ethernet + tick Name Resolution to resolve MAC addresses
+
+### Starting Wireshark in Linux
+| Command | Description |
+|----|----|
+| sudo wireshark \<packet name\> & | Start wireshark and load the packet |
+| sudo wireshark 2\>/dev/null & | Start wireshark in the background and pipe errors into null |
+
+### Wireshark Operators
+| Operator | Description |
+|---------------------|-----------------------------------------------------|
+| ip.src              |                                                     |
+| ip.dst              |                                                     |
+| ip.addr             | Src or dst contains this IP address                 |
+| tcp.srcport         |                                                     |
+| tcp.dstport         |                                                     |
+| tcp.port            |                                                     |
+| ==                  | Equals                                              |
+| &&                  | And                                                 |
+| \|\|                | Or                                                  |
+| !                   | Not                                                 |
+| !=                  | not equal                                           |
+| \>                  | Greater than                                        |
+| \<                  | Less than                                           |
+| \>=                 | Greater than or equal                               |
+| \<=                 | Less than or equal                                  |
+| ()                  | Parantheses                                         |
+| contains            | Example, sip.To contains “a1762”                    |
+| matches             | Example, http.host matches “acme\\.(org\|com\|net)” |
+| dns                 | Filter for dns                                      |
+| ftp.response        | Filter for FTP response                             |
+| ip.fragment.overlap | Filter for ip fragment overlap                      |
+| udp.checksum_bad    | Filter for UDP packets with bad checksum            |
+
+### Wireshark Example Queries
+
+| Filter DNS query contains string | dns.qry.name contains “string” |
+|----|----|
+| Filter for all ARP requests | arp.opcode == 1 |
+| Filter ICMP echo reply with padded lengths | icmp.type == 0 && ip.len \< 46 for icmp echo |
+| Filter for DNS query name with regex | dns.qry.name matches "^evil" |
+
+### Random Wireshark Notes
+
+- Filter for ModBus writes with the query modbus.func_code == 5 
+
+### Useful Functions
+
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 65%" />
+</colgroup>
+<thead>
+<tr>
+<th>File &gt; Export Objects &gt; Protocol</th>
+<th>Export files from specific protocol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edit &gt; Preferences &gt; Protocols &gt; TLS &gt; Pre Master Secret
+log</td>
+<td>Decrypt TLS sessions with a key log file</td>
+</tr>
+<tr>
+<td>Analyze &gt; Display Filter Expression</td>
+<td>Scroll to ipv4 and see the filters available !</td>
+</tr>
+<tr>
+<td>Statistics &gt; Conversations</td>
+<td>View traffic in summarized detail</td>
+</tr>
+<tr>
+<td>Statistics &gt; Endpoints</td>
+<td>View endpoints in table format</td>
+</tr>
+<tr>
+<td>Statistics &gt; Packet Length</td>
+<td>To look for out of the ordinary packet sizes</td>
+</tr>
+<tr>
+<td>Packet List</td>
+<td><p>If you follow TCP or HTTP stream, and content is URL encoded</p>
+<p>Look into the Packet details instead, it should not be encoded in
+there.</p></td>
+</tr>
+</tbody>
+</table>
+
+
+
 ## Metasploit
 
 | **Command** | **Tips** |
