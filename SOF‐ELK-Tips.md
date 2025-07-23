@@ -1,4 +1,4 @@
-## Query
+## Query Format
 | Query Type | Explanation |
 |--|--|
 | "value" | Search value across all fields |
