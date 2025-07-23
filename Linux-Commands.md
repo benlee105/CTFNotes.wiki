@@ -1064,6 +1064,11 @@ there.</p></td>
 <td>List DLLs</td>
 </tr>
 <tr>
+<td>vol -q -f xxx.mem windows.pstree.malfind</td>
+<td>List potential malicious content in memory. Look for PAGE_EXECUTE_READWRITE, MZ at start of file header, weird process name & weird parent process.</td>
+</tr>
+</tr>
+<tr>
 <td><p>for plugin in</p>
 <p>windows.netscan.NetScan windows.pstree.PsTree</p>
 <p>windows.pslist.PsList windows.cmdline.CmdLine
