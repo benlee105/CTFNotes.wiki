@@ -121,9 +121,9 @@ match</td>
 | udp.checksum_bad    | Filter for UDP packets with bad checksum            |
 
 ### Wireshark Example Queries
-
-| Filter DNS query contains string | dns.qry.name contains “string” |
+| Description | Query |
 |----|----|
+| Filter DNS query contains string | dns.qry.name contains “string” |
 | Filter for all ARP requests | arp.opcode == 1 |
 | Filter ICMP echo reply with padded lengths | icmp.type == 0 && ip.len \< 46 for icmp echo |
 | Filter for DNS query name with regex | dns.qry.name matches "^evil" |
@@ -179,9 +179,6 @@ there.</p></td>
 
 
 ## Metasploit
-
-| **Command** | **Tips** |
-|-------------|----------|
 
 <table>
 <colgroup>
