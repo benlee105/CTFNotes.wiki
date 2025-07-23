@@ -76,6 +76,28 @@ match</td>
 </tbody>
 </table>
 
+## Volatility2 Memory Analysis commands
+
+| Command | Description |
+| -- | -- |
+| volatility -f image.mem imageinfo | Get Profile of image.mem |
+| volatility -f image.mem --profile=x pslist | List Processes in Image |
+| volatility -f image.mem –profile=x pslist | List Processes in process tree format |
+| volatility -f image.mem –profile=x psscan | List Processes by scanning image for EPROCESS blocks |
+| volatility -f image.mem –profile=x cmdline | List Processes Command Line Arguments |
+| volatility -f image.mem –profile=x hivelist | List Registry files in memory |
+| volatility -f image.mem –profile=x dumpregistry -o <virtual memory offset> –dump-dir=./ | Dump Registry files in memory (Get Virtual Address from the hivelist command first) |
+| volatility -f image.mem –profile=x dlllist -p x | List specific Process DLLs and Command Line Arguments (_-p x = specific process ID_) |
+| volatility -f image.mem –profile=x getsids -p x | List SIDs (primary token and user account name) used to start specific process (_-p x = specific process ID_) |
+| volatility -f image.mem –profile=x procdump -p xx –dump-dir==. | Dump Process |
+| volatility -f image.mem –profile=x memdump-p xx –dump-dir==. | Dump Memory Section |
+| vol.py -f image.mem –profile=x malprocfind | **SIFT VM SPECIFIC:** Identify processes with potentially wrong path, parent, cmdline. Look for processes with most amounts of “false” |
+| vol.py -f image.mem –profile=x pstotal –cmd –output=dot –output-file=graph.dot | **SIFT VM SPECIFIC:** Visualize processes |
+| xdot graph.dot | **SIFT VM SPECIFIC:** View visualized process after above command |
+| vol.py -f image.mem –profile=x -B baseline.img processbl -U 2>>error.log | **SIFT VM SPECIFIC:** Compare baseline memdump to suspect memdump, to identify processes that were present in suspect memdump, but not in baseline memdump |
+| vol.py -f image.mem –profile=x -B baseline.img processbl 2>>error.log | **SIFT VM SPECIFIC:** Compare baseline memdump to suspect memdump to identify processes that were present in both baselin and suspect memdump. Look at PFound column. “True” if process can be found in baseline. False if it’s not. |
+
+
 ## Wireshark
 
 ### Wireshark Tips
