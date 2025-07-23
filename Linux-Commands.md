@@ -1025,7 +1025,7 @@ there.</p></td>
 </tbody>
 </table>
 
-## Memory Analysis commands
+## Volatility3 Memory Analysis commands
 
 <table>
 <colgroup>
