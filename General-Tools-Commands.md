@@ -1,4 +1,11 @@
-## Volatility3 Memory Analysis commands
+## Volatility 3
+
+## Obtain Volatility 3 on Linux system
+`git clone https://github.com/volatilityfoundation/volatility3.git`  
+`cd volatility3/`  
+`python3 vol.py <commands>`  
+
+### Volatility3 Memory Analysis commands
 
 <table>
 <colgroup>
