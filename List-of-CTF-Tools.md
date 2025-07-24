@@ -82,6 +82,7 @@ Tools listed are generally for installation on Windows, but usually available fo
 | --- | --- |
 | Windows Forensics | https://sansorg.egnyte.com/dl/F4CaJMXbxx |
 | Windows Hunt (SANS URL seems dead) | https://github.com/deepanshusood/SANS-Posters/blob/main/44.%20Hunt%20Evil.pdf |
+| Windows Event IDs | https://s0cm0nkey.gitbook.io/s0cm0nkeys-security-reference-guide/dfir-digital-forensics-and-incident-response/ir-event-log-cheatsheet |
 | Windows other Apps | https://sansorg.egnyte.com/dl/UWValHK1dq | 
 | Memory Forensics | https://sansorg.egnyte.com/dl/4QwNVeoj02 |
 | Network Forensics | https://sansorg.egnyte.com/dl/ht4OhetAfn |
