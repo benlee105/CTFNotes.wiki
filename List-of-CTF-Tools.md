@@ -80,16 +80,16 @@ Tools listed are generally for installation on Windows, but usually available fo
 ## Posters & Notes
 | Topic | URL |
 | --- | --- |
-| Windows Forensics | https://sansorg.egnyte.com/dl/F4CaJMXbxx |
-| Windows Hunt (SANS URL seems dead) | https://github.com/deepanshusood/SANS-Posters/blob/main/44.%20Hunt%20Evil.pdf |
-| Windows Event IDs | https://s0cm0nkey.gitbook.io/s0cm0nkeys-security-reference-guide/dfir-digital-forensics-and-incident-response/ir-event-log-cheatsheet |
-| Windows other Apps | https://sansorg.egnyte.com/dl/UWValHK1dq | 
-| Memory Forensics | https://sansorg.egnyte.com/dl/4QwNVeoj02 |
-| Network Forensics | https://sansorg.egnyte.com/dl/ht4OhetAfn |
-| Linux Forensics | https://sansorg.egnyte.com/dl/eYFCtmVKg4 |
-| Android Forensics | https://sansorg.egnyte.com/dl/ei7kKHkiod |
-| macOS Forensics | https://sansorg.egnyte.com/dl/m9ftGF7heI |
-| Malware Investigation | https://sansorg.egnyte.com/dl/AGiZTA5mrC |
-| Cloud Commands | https://sansorg.egnyte.com/dl/ht4OhetAfn |
-| Using FLS in Sleuthkit for image filesystem timeline | https://benleeyr.wordpress.com/2019/02/25/using-fls/ |
-| Using log2timeline for comprehensive image timeline | https://benleeyr.wordpress.com/2019/02/25/using-log2timeline/ |
+| **Windows Forensics** | https://sansorg.egnyte.com/dl/F4CaJMXbxx |
+| **Windows Hunt (SANS URL seems dead)** | https://github.com/deepanshusood/SANS-Posters/blob/main/44.%20Hunt%20Evil.pdf |
+| **Windows Event IDs** | https://s0cm0nkey.gitbook.io/s0cm0nkeys-security-reference-guide/dfir-digital-forensics-and-incident-response/ir-event-log-cheatsheet |
+| **Windows other Apps** | https://sansorg.egnyte.com/dl/UWValHK1dq | 
+| **Memory Forensics** | https://sansorg.egnyte.com/dl/4QwNVeoj02 |
+| **Network Forensics** | https://sansorg.egnyte.com/dl/ht4OhetAfn |
+| **Linux Forensics** | https://sansorg.egnyte.com/dl/eYFCtmVKg4 |
+| **Android Forensics** | https://sansorg.egnyte.com/dl/ei7kKHkiod |
+| **macOS Forensics** | https://sansorg.egnyte.com/dl/m9ftGF7heI |
+| **Malware Investigation** | https://sansorg.egnyte.com/dl/AGiZTA5mrC |
+| **Cloud Commands** | https://sansorg.egnyte.com/dl/ht4OhetAfn |
+| **FLS in Sleuthkit for image filesystem timeline** | https://benleeyr.wordpress.com/2019/02/25/using-fls/ |
+| **log2timeline for comprehensive image timeline** | https://benleeyr.wordpress.com/2019/02/25/using-log2timeline/ |
