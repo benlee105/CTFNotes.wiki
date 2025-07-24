@@ -59,22 +59,22 @@ Tools listed are generally for installation on Windows, but usually available fo
 | **PhotoRec** | Extract files and deleted files from image.  | www.cgsecurity.org/wiki/TestDisk_Download (Yes, URL says testdisk, its bundled together) |
 | **Rifiuti2** | Windows Recycle Bin Analysis and Parser | https://github.com/abelcheung/rifiuti2/releases |
 | **RegRipper** | Registry analysis | https://github.com/keydet89/RegRipper4.0 |
-| **SysInternals** | Microsoft tools for other analysis, like Autoruns |  |
+| **SysInternals** | Microsoft tools for other analysis, like Autoruns & strings! | https://download.sysinternals.com/files/SysinternalsSuite.zip |
 | **Nirsoft** | Tool suite for password & browser inspection | https://www.nirsoft.net/utils/index.html |
   
   
 ## AWS CLI
 | Tool Name | Purpose | Download URL |
 | --- | --- | --- |
-| AWS CLI | Connect to AWS via CLI | https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html |
-| AWS CLI Cheatsheet | Cheatsheet for AWS CLI | https://gist.github.com/apolloclark/b3f60c1f68aa972d324b |
+| **AWS CLI** | Connect to AWS via CLI | https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html |
+| **AWS CLI Cheatsheet** | Cheatsheet for AWS CLI | https://gist.github.com/apolloclark/b3f60c1f68aa972d324b |
   
   
 ## Azure CLI
 | Tool Name | Purpose | Download URL |
 | --- | --- | --- |
-| Azure CLI | Connect to Azure via CLI | https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-windows?view=azure-cli-latest&pivots=msi |
-| Azure CLI Cheatsheet | Cheatsheet for Azure CLI | https://media.datacamp.com/legacy/image/upload/v1719844709/Marketing/Blog/Azure_CLI_Cheat_Sheet.pdf |
+| **Azure CLI** | Connect to Azure via CLI | https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-windows?view=azure-cli-latest&pivots=msi |
+| **Azure CLI Cheatsheet** | Cheatsheet for Azure CLI | https://media.datacamp.com/legacy/image/upload/v1719844709/Marketing/Blog/Azure_CLI_Cheat_Sheet.pdf |
   
   
 ## Posters & Notes
