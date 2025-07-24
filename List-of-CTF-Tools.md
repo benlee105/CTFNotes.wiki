@@ -11,6 +11,7 @@ Tools listed are generally for installation on Windows, but usually available fo
 | Tool Name | Purpose | Download URL |
 | --- | --- | --- |
 | **Volatility 3** | Fast memory inspection. Needs python3 installed. Download the .tar.gz | https://github.com/volatilityfoundation/volatility3/releases/ |
+| **Volatility 3 Workbench** | Fast memory inspection with GUI! | https://www.osforensics.com/tools/volatility-workbench.html |
 | **Volatility 2** | Slow memory inspection. Needs python3 or EXE on Windows | https://github.com/volatilityfoundation/volatility/releases/ | 
   
   
@@ -20,6 +21,8 @@ Tools listed are generally for installation on Windows, but usually available fo
 | **FTK Imager** | Fast access to image filesystem | https://d1kpmuwb7gvu1i.cloudfront.net/Imgr/4.7.3.81%20Release/Exterro_FTK_Imager_%28x64%29-4.7.3.81.exe |
 | **Autopsy** | Slow forensics image analysis, has some processing capabilities to find artifacts | https://github.com/sleuthkit/autopsy/releases |
 | **Sleuthkit** | Image and timeline analysis | https://github.com/sleuthkit/sleuthkit/releases |
+| **OSFMount** | Mount forensics images for inspection with other tools (e.g. Sleuthkit, Eric Zimmerman) | https://www.osforensics.com/tools/mount-disk-images.html |
+| **Arsenal Image Mounter** | Mount forensics images for inspection with other tools (e.g. Sleuthkit, Eric Zimmerman) | https://arsenalrecon.com/downloads |
   
   
 ## Forensics Artifacts Analysis
@@ -35,6 +38,7 @@ Tools listed are generally for installation on Windows, but usually available fo
 | **dnSpy** | .NET EXE disassembly and debugger | https://github.com/dnSpy/dnSpy/releases |
 | **ExifTool** | Metadata extraction from files | https://exiftool.org/ |
 | **PEStudio** | Malware inspector | https://www.winitor.com/tools/pestudio/current/pestudio.zip |
+| **Autoruns** | Malware persistence inspector | https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns |
   
   
 ## Log Analysis
@@ -53,7 +57,14 @@ Tools listed are generally for installation on Windows, but usually available fo
 | **PhotoRec** | Extract files and deleted files from image.  | www.cgsecurity.org/wiki/TestDisk_Download (Yes, URL says testdisk, its bundled together) |
 | **Rifiuti2** | Windows Recycle Bin Analysis and Parser | https://github.com/abelcheung/rifiuti2/releases |
 | **RegRipper** | Registry analysis | https://github.com/keydet89/RegRipper4.0 |
+| **SysInternals** | Microsoft tools for other analysis, like Autoruns |  |
+
 | ** ** |  |  |
 | ** ** |  |  |
-| ** ** |  |  |
-| ** ** |  |  |
+
+
+## Notes
+| Topic | URL |
+| --- | --- |
+| Using FLS in Sleuthkit for image filesystem timeline | https://benleeyr.wordpress.com/2019/02/25/using-fls/ |
+| Using log2timeline for comprehensive image timeline | https://benleeyr.wordpress.com/2019/02/25/using-log2timeline/ |
