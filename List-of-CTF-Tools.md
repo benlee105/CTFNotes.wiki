@@ -37,6 +37,7 @@ Tools listed are generally for installation on Windows, but usually available fo
 ## File & Malware Analysis
 | Tool Name | Purpose | Download URL |
 | --- | --- | --- |
+| **HxD** | View files in hex, strings, ASCII, Unicode | https://mh-nexus.de/en/downloads.php?product=HxD20 |
 | **dnSpy** | .NET EXE disassembly and debugger | https://github.com/dnSpy/dnSpy/releases |
 | **ExifTool** | Metadata extraction from files | https://exiftool.org/ |
 | **PEStudio** | Malware inspector | https://www.winitor.com/tools/pestudio/current/pestudio.zip |
