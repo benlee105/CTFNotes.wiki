@@ -4,6 +4,13 @@
 1. Human Machine Interface.
 2. Think of a touch screen panel, or a machine with a keyboard/mouse that lets you control the ICS device.
 
+### What is Modbus?
+1. https://www.csimn.com/CSI_pages/Modbus101.html
+- Look at `What is Modbus?` `Review of Modbus Function Codes`, `Review of Modbus Exception (error) Codes` sections
+
+### What sort of ICS attacks are there?
+1. https://www.securonix.com/wp-content/uploads/2021/09/RSAC_2019_Scada_Attack_Detection_101.pdf
+
 ### Product Name of ICS/HMI device in packet capture?  
 - **Wireshark** > Display filter `enip.lir.prodcode` then search Packet Details > String > `Product Name`    
     
