@@ -1,15 +1,29 @@
-## ICS Questions
+## General ICS Knowledge
 
 ### What is HMI?
-1. Human Machine Interface.
-2. Think of a touch screen panel, or a machine with a keyboard/mouse that lets you control the ICS device.
+- https://attack.mitre.org/assets/A0002/
+- Human Machine Interface.
+- Think of a touch screen panel, or a machine with a keyboard/mouse that lets you control the ICS device.
 
 ### What is Modbus?
-1. https://www.csimn.com/CSI_pages/Modbus101.html
+- https://www.csimn.com/CSI_pages/Modbus101.html
 - Look at `What is Modbus?` `Review of Modbus Function Codes`, `Review of Modbus Exception (error) Codes` sections
 
+### REM, RUN, PROG?
+- https://control.com/technical-articles/plc-cpu-modes-explained-run-stop-and-program/
+- REM = Remote Run, allow remote programming
+- RUN = Run program, but restrict CPU to not allow online editing of the program
+- STOP = Load program into CPU, but stop execution
+
+### Purdue Model and Security solution implementation?
+- https://www.fortinet.com/resources/cyberglossary/purdue-model
+- https://www.sans.org/blog/introduction-to-ics-security-part-2
+- https://www.sans.org/blog/introduction-to-ics-security-part-3
+
+## ICS PCAP Investigation Questions
+
 ### What sort of ICS attacks are there?
-1. https://www.securonix.com/wp-content/uploads/2021/09/RSAC_2019_Scada_Attack_Detection_101.pdf
+- https://www.securonix.com/wp-content/uploads/2021/09/RSAC_2019_Scada_Attack_Detection_101.pdf
 
 ### Product Name of ICS/HMI device in packet capture?  
 - **Wireshark** > Display filter `enip.lir.prodcode` then search Packet Details > String > `Product Name`    
@@ -74,15 +88,3 @@
 | Modbus TCP | https://www.wireshark.org/docs/dfref/m/mbtcp.html |
 | Common Industrial Protocol (CIP) | https://www.wireshark.org/docs/dfref/c/cip.html |
 | EtherNet/IP (Industrial Protocol) | https://www.wireshark.org/docs/dfref/e/enip.html |
-
-### REM, RUN, PROG?
-- https://control.com/technical-articles/plc-cpu-modes-explained-run-stop-and-program/
-- REM = Remote Run, allow remote programming
-- RUN = Run program, but restrict CPU to not allow online editing of the program
-- STOP = Load program into CPU, but stop execution
-
-### Purdue Model and Security solution implementation?
-- Read the question CAREFULLY. Which exact device or scope they want to monitor? Then map to purdue model based on URLs below.
-- https://www.fortinet.com/resources/cyberglossary/purdue-model
-- https://www.sans.org/blog/introduction-to-ics-security-part-2
-- https://www.sans.org/blog/introduction-to-ics-security-part-3
