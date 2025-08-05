@@ -50,6 +50,15 @@
 - Modbus functions 15 and 16 are Write Multiple Coils and Write Multiple Registers respectively
 - [Modbus function codes](https://www.modbustools.com/modbus.html) 15 and 16 are [supposedly malicious](https://www.linkedin.com/pulse/10-modbus-filters-wiresharktshark-might-come-handy-dfir-mannerheim-c1yef)
 
+### Other suspicious modbus activity?
+- **Wireshark** > Display filter `modbus.exception != 0`
+- Exceptions might reveal unusual activity, try to identify instructions sent and source IP sending instructions
+- Based on [here](https://www.linkedin.com/pulse/10-modbus-filters-wiresharktshark-might-come-handy-dfir-mannerheim-c1yef)
+
+### What class code was used to request all attributes?
+- **Wireshark** > Display filter `cip.class`
+- Look at packets with "Multiple Service Packet" > click on them > Look for Service Packet ## Class (0xXX) - Get Attributes All
+- Answer is the (0xXX), where XX is a number
 
 ### Where else can I look for Wireshark filters regarding ICS devices
 | Topic | URL |
@@ -59,3 +68,14 @@
 | Common Industrial Protocol (CIP) | https://www.wireshark.org/docs/dfref/c/cip.html |
 | EtherNet/IP (Industrial Protocol) | https://www.wireshark.org/docs/dfref/e/enip.html |
 
+### REM, RUN, PROG?
+- https://control.com/technical-articles/plc-cpu-modes-explained-run-stop-and-program/
+- REM = Remote Run, allow remote programming
+- RUN = Run program, but restrict CPU to not allow online editing of the program
+- STOP = Load program into CPU, but stop execution
+
+### Purdue Model and Security solution implementation?
+- Read the question CAREFULLY. Which exact device or scope they want to monitor? Then map to purdue model based on URLs below.
+- https://www.fortinet.com/resources/cyberglossary/purdue-model
+- https://www.sans.org/blog/introduction-to-ics-security-part-2
+- https://www.sans.org/blog/introduction-to-ics-security-part-3
