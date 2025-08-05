@@ -18,4 +18,5 @@
 **Question is about when a particular user RDP'd in?**
 1. Windows Logs > Security > Event ID 4624, logon type 10
 2. Applications and Services Logs > Microsoft > Windows > TerminalServices-LocalSessionManager > Operational > Event ID 21
-3. Applications and Services Logs > Microsoft > Windows > RemoteDesktopServices-*
+3. Applications and Services Logs > Microsoft > Windows > TerminalServices-*
+4. Applications and Services Logs > Microsoft > Windows > RemoteDesktopServices-*
