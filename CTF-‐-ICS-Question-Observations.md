@@ -26,19 +26,25 @@
   
 - OR **Wireshark** > Display filter `modbus.regval_float or modbus.regval_int16 or modbus.regval_int32 or modbus.regval_uint16 or modbus.regval_uint32` then search Packet Details > String `####` based on what the question asked you.    
 
-### What type of service or server is running on an ICS/HMI device?
+### Type of service or server running on ICS/HMI device?
 - **NetworkMiner** > Expand IP address > Expand Host Details > Look for relevant information
 
-### What remote graphical session was used?
+### Remote graphical session used?
 - **Wireshark** > Display filter `vnc or rdp`
 
-### What tags are constantly being read?
+### Tags constantly being read?
 - **Wireshark** > Display filter `cip` or `cip.symbol` > Look at constantly repeating packets
 
 ### Which modbus address is being written to? 
 - **Wireshark** > Display filter `modbus.func_code == 5 or modbus.func_code == 6 or modbus.func_code == 15 or modbus.func_code == 16` then search Packet Details > String > `Reference Number`
 
-### What suspicious modbus writing activity is there?
+### What value is written via modbus?
+- **Wireshark** > Display filter `modbus.func_code == 5 or modbus.func_code == 6 or modbus.func_code == 15 or modbus.func_code == 16`
+- If Write Single Coil > Expand Modbus in packet pane > Look for Data
+- If Write Multiple Coils > Expand Modbus in packet pane > Look for Bit xxxx : 
+- **May need more testing for this, above info may be unreliable**
+
+### Suspicious modbus writing activity?
 - **Wireshark** > Display filter `modbus.func_code > 4`
 - Modbus functions 5 and 6 are Write Single Coil and Write Single Register respectively
 - Modbus functions 15 and 16 are Write Multiple Coils and Write Multiple Registers respectively
@@ -49,6 +55,7 @@
 | Topic | URL |
 | ------------- | ------------- |
 | Modbus | https://www.wireshark.org/docs/dfref/m/modbus.html |
+| Modbus TCP | https://www.wireshark.org/docs/dfref/m/mbtcp.html |
 | Common Industrial Protocol (CIP) | https://www.wireshark.org/docs/dfref/c/cip.html |
 | EtherNet/IP (Industrial Protocol) | https://www.wireshark.org/docs/dfref/e/enip.html |
 
