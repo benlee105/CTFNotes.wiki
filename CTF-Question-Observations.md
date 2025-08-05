@@ -12,3 +12,10 @@
 
 **Other questions about finding usernames or hostnames in PCAPS?**
 1. https://unit42.paloaltonetworks.com/using-wireshark-identifying-hosts-and-users/
+
+## RDP Questions
+
+**Question is about when a particular user RDP'd in?**
+1. Windows Logs > Security > Event ID 4624, logon type 10
+2. Applications and Services Logs > Microsoft > Windows > TerminalServices-LocalSessionManager > Operational > Event ID 21
+3. Applications and Services Logs > Microsoft > Windows > RemoteDesktopServices-*
