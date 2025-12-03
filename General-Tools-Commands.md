@@ -20,33 +20,40 @@
 </thead>
 <tbody>
 <tr>
-<td>vol -q -f xxx.mem windows.netscan</td>
+<td>vol -q -f xxx.mem windows.netscan > netscan.txt</td>
 <td>Scan windows memory for network connections</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.pstree</td>
+<td>vol -q -f xxx.mem windows.pstree > pstree.txt</td>
 <td>List process in tree</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.pslist</td>
+<td>vol -q -f xxx.mem windows.pslist > pslist.txt</td>
 <td>List process in list</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.cmdline</td>
+<td>vol -q -f xxx.mem windows.psscan > psscan.txt</td>
+<td>List all processes, even ended ones</td>
+</tr>
+<tr>
+<td>grep -v "N/A" psscan.txt</td>
+<td>List ended processes from psscan outputs</td>
+</tr>
+<tr>
+<td>vol -q -f xxx.mem windows.cmdline > cmdline.txt</td>
 <td>List command lines in process memory</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.filescan</td>
+<td>vol -q -f xxx.mem windows.filescan > filescan.txt</td>
 <td>List files</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.dlllist</td>
+<td>vol -q -f xxx.mem windows.dlllist > dlllist.txt</td>
 <td>List DLLs</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.malfind</td>
+<td>vol -q -f xxx.mem windows.malfind > malfind.txt</td>
 <td>List potential malicious content in memory. Look for PAGE_EXECUTE_READWRITE, MZ at start of file header, weird process name & weird parent process.</td>
-</tr>
 </tr>
 <tr>
 <td><p>for plugin in windows.netscanwindows.pstree windows.psscan windows.cmdline windows.filescan windows.dlllist windows.malfind; do vol -q -f xxx.mem
