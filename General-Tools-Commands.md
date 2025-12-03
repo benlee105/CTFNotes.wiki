@@ -49,11 +49,8 @@
 </tr>
 </tr>
 <tr>
-<td><p>for plugin in</p>
-<p>windows.netscanwindows.pstree</p>
-<p>windows.pslist windows.cmdline
-windows.filescanwindows.dlllist; do vol -q -f xxx.mem
-$plugin &gt; IH.$plugin.txt; done</p></td>
+<td><p>for plugin in windows.netscanwindows.pstree windows.psscan windows.cmdline windows.filescan windows.dlllist windows.malfind; do vol -q -f xxx.mem
+$plugin; IH.$plugin.txt; done</p></td>
 <td>Combine all of them to output to separate files</td>
 </tr>
 <tr>
