@@ -11,7 +11,7 @@
 | -- | -- |
 | vol -q -f xxx.mem windows.netscan > netscan.txt | Scan windows memory for network connections |
 | vol -q -f xxx.mem -r pretty windows.pstree > pstree.txt | List process in tree, ugly output though |
-| vol.py -f xxx.img -r pretty windows.pstree | cut -d '|' -f 1-11 > pstree-sliced.txt | List process in tree, better output but some info cut off |
+| vol.py -f xxx.img -r pretty windows.pstree \| cut -d '\|' -f 1-11 > pstree-sliced.txt | List process in tree, better output but some info cut off |
 | grep <pid> pstree-sliced.txt | Get entries specific to the PID |
 | vol -q -f xxx.mem windows.pslist > pslist.txt | List process in list |
 | vol -q -f xxx.mem windows.psscan > psscan.txt | List all processes, even ended ones |
