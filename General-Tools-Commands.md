@@ -7,91 +7,31 @@
 
 ### Volatility3 Memory Analysis commands
 
-<table>
-<colgroup>
-<col style="width: 48%" />
-<col style="width: 51%" />
-</colgroup>
-<thead>
-<tr>
-<th><strong>Command</strong></th>
-<th><strong>Tips</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vol -q -f xxx.mem windows.netscan > netscan.txt</td>
-<td>Scan windows memory for network connections</td>
-</tr>
-<tr>
-<td>vol -q -f xxx.mem windows.pstree > pstree.txt</td>
-<td>List process in tree</td>
-</tr>
-<tr>
-<td>vol -q -f xxx.mem windows.pslist > pslist.txt</td>
-<td>List process in list</td>
-</tr>
-<tr>
-<td>vol -q -f xxx.mem windows.psscan > psscan.txt</td>
-<td>List all processes, even ended ones</td>
-</tr>
-<tr>
-<td>grep -v "N/A" psscan.txt</td>
-<td>List ended processes from psscan outputs</td>
-</tr>
-<tr>
-<td>vol -q -f xxx.mem windows.cmdline > cmdline.txt</td>
-<td>List command lines in process memory</td>
-</tr>
-<tr>
-<td>vol -q -f xxx.mem windows.filescan > filescan.txt</td>
-<td>List files</td>
-</tr>
-<tr>
-<td>vol -q -f xxx.mem windows.dlllist > dlllist.txt</td>
-<td>List DLLs</td>
-</tr>
-<tr>
-<td>vol -q -f xxx.mem windows.malfind > malfind.txt</td>
-<td>List potential malicious content in memory. Look for PAGE_EXECUTE_READWRITE, MZ at start of file header, weird process name & weird parent process.</td>
-</tr>
-<tr>
-<td><p>for plugin in windows.netscanwindows.pstree windows.psscan windows.cmdline windows.filescan windows.dlllist windows.malfind; do vol -q -f xxx.mem
-$plugin; IH.$plugin.txt; done</p></td>
-<td>Combine all of them to output to separate files</td>
-</tr>
-<tr>
-<td>strings xxx.mem &gt; IH-strings-ASCII.txt</td>
-<td>Extract all ASCII strings in memdump</td>
-</tr>
-<tr>
-<td>strings -e l xxx.mem &gt; IH-strings-UL16</td>
-<td><p>Extract all Unicode 16 bit little endian strings</p>
-<p>-e L , but its small l</p></td>
-</tr>
-<tr>
-<td>strings -e b xxx.mem &gt; IH-strings-UB16</td>
-<td>Extract all Unicode 16 bit big endian strings</td>
-</tr>
-<tr>
-<td>grep -i -h ‘windows\\system32\\analytics’ IH-strings*.txt | sort
--u</td>
-<td><p>-i for case insensitive</p>
-<p>-h for omitting file name info</p></td>
-</tr>
-<tr>
-<td>grep -C 5 xxx.exe IH-windows.dlllist.DllList.txt</td>
-<td>-C 5 to show 5 lines of context before and after each string
-match</td>
-</tr>
-</tbody>
-</table>
-
+| Command | Description |
+| -- | -- |
+| vol -q -f xxx.mem windows.netscan > netscan.txt | Scan windows memory for network connections |
+| vol -q -f xxx.mem -r pretty windows.pstree > pstree.txt | List process in tree, ugly output though |
+| vol.py -f xxx.img -r pretty windows.pstree | cut -d '|' -f 1-11 > pstree-sliced.txt | List process in tree, better output but some info cut off |
+| vol -q -f xxx.mem windows.pslist > pslist.txt | List process in list |
+| vol -q -f xxx.mem windows.psscan > psscan.txt | List all processes, even ended ones |
+| grep -v "N/A" psscan.txt | List ended processes from psscan outputs |
+| vol -q -f xxx.mem windows.cmdline > cmdline.txt | List command lines in process memory |
+| vol -q -f xxx.mem windows.dlllist > dlllist.txt | List DLLs |
+| vol -q -f xxx.mem windows.malfind > malfind.txt | List potential malicious content in memory. Look for PAGE_EXECUTE_READWRITE, MZ at start of file header, weird process name & weird parent process. |
+| vol -q -f xxx.mem windows.filescan > filescan.txt | List files |
+| for plugin in windows.netscanwindows.pstree windows.psscan windows.cmdline windows.filescan windows.dlllist windows.malfind; do vol -q -f xxx.mem $plugin; IH.$plugin.txt; done | Combine all of them to output to separate files |
+  
 ## Volatility2 Memory Analysis commands
 
 | Command | Description |
 | -- | -- |
 | volatility -f image.mem imageinfo | Get Profile of image.mem |
+| volatility --info \| grep Win10 | Get all profiles related to Win10 |
+| volatility --info \| grep Win2012R2 | Get all profiles related to Win Server 2012R2 |
+| --profile=Win10x64_15063 | Win10 x64 10.0.15063.0 |
+| --profile=Win10x86_15063 | Win10 x86 10.0.15063.0 |
+| --profile=Win7SP1x64_24000 | Win7 SP1 x64 6.1.7601.24000 |
+| --profile=Win7SP1x64_24000 | Win7 SP1 x64 6.1.7601.24000 |
 | volatility -f image.mem --profile=x pslist | List Processes in Image |
 | volatility -f image.mem –profile=x pslist | List Processes in process tree format |
 | volatility -f image.mem –profile=x psscan | List Processes by scanning image for EPROCESS blocks |
@@ -108,6 +48,14 @@ match</td>
 | vol.py -f image.mem –profile=x -B baseline.img processbl -U 2>>error.log | **SIFT VM SPECIFIC:** Compare baseline memdump to suspect memdump, to identify processes that were present in suspect memdump, but not in baseline memdump |
 | vol.py -f image.mem –profile=x -B baseline.img processbl 2>>error.log | **SIFT VM SPECIFIC:** Compare baseline memdump to suspect memdump to identify processes that were present in both baselin and suspect memdump. Look at PFound column. “True” if process can be found in baseline. False if it’s not. |
 
+## General strings memory analysis
+| Command | Description |
+| -- | -- |
+| strings xxx.mem > strings-ASCII.txt | Extract all ASCII strings in memdump |
+| strings -e l xxx.mem > strings-UL16 | Extract all Unicode 16 bit little endian strings. Its lower case L. |
+| strings -e b xxx.mem > strings-UB16 | Extract all Unicode 16 bit big endian strings |
+| grep -i -h 'windows\\system32\\analytics' strings*.txt \| sort -u | -i for case insensitive, -h to omit file name info |
+| grep -C 5 xxx.exe dlllist.txt | -C 5 to show 5 lines of context before and after each string match |
 
 ## Wireshark
 
