@@ -20,39 +20,39 @@
 </thead>
 <tbody>
 <tr>
-<td>vol -q -f xxx.mem windows.netscan.NetScan</td>
+<td>vol -q -f xxx.mem windows.netscan</td>
 <td>Scan windows memory for network connections</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.pstree.PsTree</td>
+<td>vol -q -f xxx.mem windows.pstree</td>
 <td>List process in tree</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.pslist.PsList</td>
+<td>vol -q -f xxx.mem windows.pslist</td>
 <td>List process in list</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.cmdline.CmdLine</td>
+<td>vol -q -f xxx.mem windows.cmdline</td>
 <td>List command lines in process memory</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.filescan.FileScan</td>
+<td>vol -q -f xxx.mem windows.filescan</td>
 <td>List files</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.dlllist.DllList</td>
+<td>vol -q -f xxx.mem windows.dlllist</td>
 <td>List DLLs</td>
 </tr>
 <tr>
-<td>vol -q -f xxx.mem windows.pstree.malfind</td>
+<td>vol -q -f xxx.mem windows.malfind</td>
 <td>List potential malicious content in memory. Look for PAGE_EXECUTE_READWRITE, MZ at start of file header, weird process name & weird parent process.</td>
 </tr>
 </tr>
 <tr>
 <td><p>for plugin in</p>
-<p>windows.netscan.NetScan windows.pstree.PsTree</p>
-<p>windows.pslist.PsList windows.cmdline.CmdLine
-windows.filescan.FileScan windows.dlllist.DllList; do vol -q -f xxx.mem
+<p>windows.netscanwindows.pstree</p>
+<p>windows.pslist windows.cmdline
+windows.filescanwindows.dlllist; do vol -q -f xxx.mem
 $plugin &gt; IH.$plugin.txt; done</p></td>
 <td>Combine all of them to output to separate files</td>
 </tr>
