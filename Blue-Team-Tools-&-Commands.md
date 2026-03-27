@@ -128,7 +128,27 @@ Commands below are in assumption you:
 3. Look at any file path in the prefetch analysis output for hints of which user might have executed it
 3. Prefetch may collect data up to 10 seconds. If you're looking at execution time, you might need to take Created On time and minus ~10 seconds
 
+## AppCompatCacheParser (Appcompatcache Analysis)
+
+Commands below are in assumption you:
+1. Have extracted relevant artifacts either by copying out manually or using KAPE and mounted it to G:
+2. You have navigated to the folder holding Eric Zimmerman Tools with cd C:\Tools\EricZimmermanTools\ 
+  
+| Command | Description |
+| -- | -- |
+| appcompatcacheparser.exe -f G:\C\Windows\system32\config\SYSTEM --csv C:\output\execution --csvf appcompatcache.csv | Parse appcompatcache into csv |
+
+## Amcache
+1. Have extracted relevant artifacts either by copying out manually or using KAPE and mounted it to G:
+2. You have navigated to the folder holding Eric Zimmerman Tools with cd C:\Tools\EricZimmermanTools\ 
+
+| Command | Description |
+| -- | -- |
+| amcacheparser -i -f G:\C\Windows\AppCompat\Programs\Amcache.hve --csv C:\output\execution --csvf amcache.csv | Parse amcache to csv. MUST HAVE -i |
+
+
 ## MFTECmd MFT Analysis
+Note that timestamps may appear to be in UTC+0. Do your due diligence.
 | Command | Description |
 | -- | -- |
 | MFTECmd.exe -f E:\C\$MFT --csv C:\temp --csvf mft.csv | Output MFT to CSV, load into Timeline Explorer |
