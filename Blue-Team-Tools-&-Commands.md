@@ -5,7 +5,7 @@
 `cd volatility3/`  
 `python3 vol.py <commands>`  
 
-### Volatility3 Memory Analysis commands
+## Volatility3 Memory Analysis commands
 
 | Command | Description |
 | -- | -- |
@@ -22,6 +22,7 @@
 | vol -q -f xxx.mem windows.malfind > malfind.txt | List potential malicious content in memory. Look for PAGE_EXECUTE_READWRITE, MZ at start of file header, weird process name & weird parent process. |
 | vol -q -f xxx.mem windows.filescan > filescan.txt | List files |
 | for plugin in windows.netscanwindows.pstree windows.psscan windows.cmdline windows.filescan windows.dlllist windows.malfind; do vol -q -f xxx.mem $plugin; IH.$plugin.txt; done | Combine all of them to output to separate files |
+| https://blog.onfvp.com/post/volatility-cheatsheet/ | Refer to this blog for vol3 cheatsheet |
   
 ## Volatility2 Memory Analysis commands
 
@@ -49,6 +50,7 @@
 | xdot graph.dot | **SIFT VM SPECIFIC:** View visualized process after above command |
 | vol.py -f image.mem –profile=x -B baseline.img processbl -U 2>>error.log | **SIFT VM SPECIFIC:** Compare baseline memdump to suspect memdump, to identify processes that were present in suspect memdump, but not in baseline memdump |
 | vol.py -f image.mem –profile=x -B baseline.img processbl 2>>error.log | **SIFT VM SPECIFIC:** Compare baseline memdump to suspect memdump to identify processes that were present in both baselin and suspect memdump. Look at PFound column. “True” if process can be found in baseline. False if it’s not. |
+| https://github.com/volatilityfoundation/volatility/wiki/command-reference | For full list of commands, refer to the URL on the left |
 
 ## General strings memory analysis
 | Command | Description |
@@ -103,3 +105,11 @@ b.	Check Entry Location, Entry, Image Path and Launch String to see if there’s
   
 9)	Look at Explorer  
 a.	EPP entries point to Microsoft Defender  
+  
+## Eric Zimmerman Tools Prep
+1) Download .NET 9.0 from https://dotnet.microsoft.com/en-us/download/dotnet/9.0  
+2) Download Eric Zimmerman tools from https://ericzimmerman.github.io/#!index.md
+
+## PeCmd (Prefetch Analysis)
+`cd C:\Tools\EricZimmermanTools\`
+`pecmd -d C:\Windows\Prefetch --csv C:\Users\admin\Desktop --csvf prefetch.csv`
