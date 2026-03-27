@@ -139,6 +139,7 @@ Commands below are in assumption you:
 | appcompatcacheparser.exe -f G:\C\Windows\system32\config\SYSTEM --csv C:\output\execution --csvf appcompatcache.csv | Parse appcompatcache into csv |
 
 ## Amcache
+Commands below are in assumption you:  
 1. Have extracted relevant artifacts either by copying out manually or using KAPE and mounted it to G:
 2. You have navigated to the folder holding Eric Zimmerman Tools with cd C:\Tools\EricZimmermanTools\ 
 
