@@ -20,7 +20,7 @@ Commands below are in assumption you:
 3. Look at any file path in the prefetch analysis output for hints of which user might have executed it
 3. Prefetch may collect data up to 10 seconds. If you're looking at execution time, you might need to take Created On time and minus ~10 seconds
 
-## AppCompatCacheParser (Appcompatcache Analysis)
+## AppCompatCacheParser (Appcompatcache|Shimcache Analysis)
 
 Commands below are in assumption you:
 1. Have extracted relevant artifacts either by copying out manually or using KAPE and mounted it to G:
@@ -30,7 +30,7 @@ Commands below are in assumption you:
 | -- | -- |
 | appcompatcacheparser.exe -f G:\C\Windows\system32\config\SYSTEM --csv C:\output\execution --csvf appcompatcache.csv | Parse appcompatcache into csv |
 
-## Amcache
+## AmcacheParser (Amcache Analysis)
 Commands below are in assumption you:  
 1. Have extracted relevant artifacts either by copying out manually or using KAPE and mounted it to G:
 2. You have navigated to the folder holding Eric Zimmerman Tools with cd C:\Tools\EricZimmermanTools\ 
@@ -40,14 +40,38 @@ Commands below are in assumption you:
 | amcacheparser -i -f G:\C\Windows\AppCompat\Programs\Amcache.hve --csv C:\output\execution --csvf amcache.csv | Parse amcache to csv. MUST HAVE -i |
 
 
-## MFTECmd MFT Analysis
+## MFTECmd (MFT Analysis)
+Commands below are in assumption you:
+1. Have extracted relevant artifacts either by copying out manually or using KAPE and mounted it to G:
+2. You have navigated to the folder holding Eric Zimmerman Tools with cd C:\Tools\EricZimmermanTools\ 
+  
 Note that timestamps may appear to be in UTC+0. Do your due diligence.
+  
 | Command | Description |
 | -- | -- |
-| MFTECmd.exe -f E:\C\$MFT --csv C:\temp --csvf mft.csv | Output MFT to CSV, load into Timeline Explorer |
-| MFTECmd.exe -f $J -m ..\$MFT --csv C:\temp --csvf usnjrnl.csv | Output USNJrnl to CSV |
+| MFTECmd.exe -f E:\C\$MFT --csv C:\temp\mft --csvf mft.csv | Output MFT to CSV, load into Timeline Explorer |
+| MFTECmd.exe -f $J -m ..\$MFT --csv C:\temp\usnjrnl --csvf usnjrnl.csv | Output USNJrnl to CSV |
+  
 
 ## USNJrnl Analysis Notes
 1. Before launching usnjrnl.csv, launch Timeline Explorer first
 2. Then click Tools > Date Time Format > add .ffffff (1 full stop + 6x f) at the end of it.
 3. Need to add fractional seconds because UsnJrnl checks at fast rate
+
+
+## EvtxECmd (Event Log Analysis)
+Commands below are in assumption you:
+1. Have extracted relevant artifacts either by copying out manually or using KAPE and mounted it to G:
+2. You have navigated to the folder holding Eric Zimmerman Tools with cd C:\Tools\EricZimmermanTools\ 
+  
+| Command | Description |
+| -- | -- |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Security.evtx --csv C:\temp\eventlogs --csvf security.csv | Parse Security event log to CSV |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Application.evtx --csv C:\temp\eventlogs --csvf application.csv | Parse Application event log to CSV |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\System.evtx --csv C:\temp\eventlogs --csvf system.csv | Parse System event log to CSV |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Microsoft-Windows-PowerShell%4Operational.evtx --csv C:\temp\eventlogs --csvf powershelloperational.csv | Parse PowerShell operational event log to CSV |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Microsoft-Windows-SmbClient%4Security.evtx --csv C:\temp\eventlogs --csvf smbclient.csv | Parse System event log to CSV |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Microsoft-Windows-SMBServer%4Security.evtx.evtx --csv C:\temp\eventlogs --csvf smbserver.csv | Parse System event log to CSV |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\System.evtx --csv C:\temp\eventlogs --csvf system.csv | Parse System event log to CSV |
+
+  
