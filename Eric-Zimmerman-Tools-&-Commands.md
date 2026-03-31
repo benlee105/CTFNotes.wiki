@@ -13,7 +13,7 @@ Commands below are in assumption you:
 | pecmd -d G:\Windows\Prefetch --csv C:\Users\admin\Desktop --csvf prefetch.csv | Analyze *all* Prefetch files and output to CSV |
 | pecmd pecmd -f POWERSHELL.exe-51331GH.pf | Analyze *single* Prefetch file and output to console |
 
-## Prefetch Analysis Notes
+### Prefetch Analysis Notes
   
 1. Time of execution is "Created On" time
 2. Last time of execution is "Last Run" time
@@ -53,7 +53,7 @@ Note that timestamps may appear to be in UTC+0. Do your due diligence.
 | MFTECmd.exe -f $J -m ..\$MFT --csv C:\temp\usnjrnl --csvf usnjrnl.csv | Output USNJrnl to CSV |
   
 
-## USNJrnl Analysis Notes
+### USNJrnl Analysis Notes
 1. Before launching usnjrnl.csv, launch Timeline Explorer first
 2. Then click Tools > Date Time Format > add .ffffff (1 full stop + 6x f) at the end of it.
 3. Need to add fractional seconds because UsnJrnl checks at fast rate
