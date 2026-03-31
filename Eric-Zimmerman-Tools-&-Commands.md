@@ -2,11 +2,13 @@
 1) Download .NET 9.0 from https://dotnet.microsoft.com/en-us/download/dotnet/9.0  
 2) Download Eric Zimmerman tools from https://ericzimmerman.github.io/#!index.md
 
-## PeCmd (Prefetch Analysis)
-  
+## Note for ALL commands
 Commands below are in assumption you:
 1. Have extracted relevant artifacts either by copying out manually or using KAPE and mounted it to G:
 2. You have navigated to the folder holding Eric Zimmerman Tools with cd C:\Tools\EricZimmermanTools\ 
+  
+
+## PeCmd (Prefetch Analysis)
   
 | Command | Description |
 | -- | -- |
@@ -49,8 +51,8 @@ Note that timestamps may appear to be in UTC+0. Do your due diligence.
   
 | Command | Description |
 | -- | -- |
-| MFTECmd.exe -f E:\C\$MFT --csv C:\temp\mft --csvf mft.csv | Output MFT to CSV, load into Timeline Explorer |
-| MFTECmd.exe -f $J -m ..\$MFT --csv C:\temp\usnjrnl --csvf usnjrnl.csv | Output USNJrnl to CSV |
+| MFTECmd.exe -f G:\C\$MFT --csv C:\temp\mft --csvf mft.csv | Output MFT to CSV, load into Timeline Explorer |
+| MFTECmd.exe -f H:\C\$J -m ..\$MFT --csv C:\temp\usnjrnl --csvf usnjrnl.csv | Output USNJrnl to CSV |
   
 
 ### USNJrnl Analysis Notes
