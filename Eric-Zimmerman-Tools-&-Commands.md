@@ -72,8 +72,10 @@ Commands below are in assumption you:
 | EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Application.evtx --csv C:\temp\eventlogs --csvf application.csv | Parse Application event log to CSV |
 | EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\System.evtx --csv C:\temp\eventlogs --csvf system.csv | Parse System event log to CSV |
 | EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Microsoft-Windows-PowerShell%4Operational.evtx --csv C:\temp\eventlogs --csvf powershelloperational.csv | Parse PowerShell operational event log to CSV |
-| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Microsoft-Windows-SmbClient%4Security.evtx --csv C:\temp\eventlogs --csvf smbclient.csv | Parse System event log to CSV |
-| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Microsoft-Windows-SMBServer%4Security.evtx.evtx --csv C:\temp\eventlogs --csvf smbserver.csv | Parse System event log to CSV |
-| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\System.evtx --csv C:\temp\eventlogs --csvf system.csv | Parse System event log to CSV |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Microsoft-Windows-SmbClient%4Security.evtx --csv C:\temp\eventlogs --csvf smbclient.csv | Parse SMB Client log to CSV |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Microsoft-Windows-SMBServer%4Security.evtx --csv C:\temp\eventlogs --csvf smbserver.csv | Parse SMB Server event log to CSV |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Windows%40PowerShell.evtx --csv C:\temp\eventlogs --csvf system.csv | Parse Windows Powershell event log to CSV |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Microsoft-Windows-WinRM%4Operational.evtx --csv C:\temp\eventlogs --csvf system.csv | Parse WinRM event log to CSV |
+| EvtxECmd.exe -f G:\C\Windows\system32\winevt\logs\Microsoft-Windows-WMI-Activity%4Operational.evtx --csv C:\temp\eventlogs --csvf system.csv | Parse WMI event log to CSV |
 
   
