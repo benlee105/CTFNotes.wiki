@@ -157,8 +157,9 @@ a.	EPP entries point to Microsoft Defender
 | Filter for all ARP requests | arp.opcode == 1 |
 | Filter ICMP echo reply with padded lengths | icmp.type == 0 && ip.len \< 46 for icmp echo |
 | Filter for DNS query name with regex | dns.qry.name matches "^evil" |
+| Filter out internal IP range | ip.dst != 10.0.0.0/8 && ip.dst != 172.16.0.0/12 && ip.dst != 192.168.0.0/16 |
 
-### Random Wireshark Notes
+### ModBus in Wireshark
 
 - Filter for ModBus writes with the query modbus.func_code == 5 
 
