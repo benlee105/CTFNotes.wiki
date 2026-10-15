@@ -207,7 +207,10 @@ there.</p></td>
 </tbody>
 </table>
 
-
+### Filtering out packets based on time
+To filter out packets based on seconds since beginning of packet capture:
+1. View > Time Display Format > Seconds since Beginning of Capture
+2. Filter query > frame.time_relative >= xxx.xxxx
 
 ## Metasploit
 
