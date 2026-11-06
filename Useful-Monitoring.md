@@ -1,3 +1,6 @@
+Content below in Splunk query language, unless otherwise specified.
+  
+  
 **Monitor w3wp.exe process spawning child processes**
 ```
 source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
