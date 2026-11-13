@@ -1,16 +1,8 @@
-## Content below in Splunk query language, unless otherwise specified.
+_Content below in Splunk Query Language, unless otherwise specified._
   
   
-**Monitor w3wp.exe process spawning child processes**
-```
-source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
-| where like(lower(ParentImage), "%\\w3wp.exe")
-| eval ChildProcess=lower(mvindex(split(Image, "\\"), -1))
-| where ChildProcess IN ("cmd.exe", "powershell.exe", "pwsh.exe", "cscript.exe", "wscript.exe", "mshta.exe", "rundll32.exe", "certutil.exe", "bitsadmin.exe")
-| table _time ComputerName User ParentCommandLine ParentImage Image CommandLine
-```
-
-**Count child processes by powershell**
+## Windows Monitoring
+**Count child processes by powershell (to look for actions done in powershell)**
 ```
 source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 | where like(lower(ParentImage), "%\\powershell.exe")
@@ -18,7 +10,7 @@ source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 | sort Executions asc
 ```
 
-**Count child processes by cmd**
+**Count child processes by cmd (to look for actions done in cmd)**
 ```
 source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 | where like(lower(ParentImage), "%\\cmd.exe")
@@ -26,7 +18,7 @@ source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 | sort Executions asc
 ```
 
-**Count child processes by pwsh**
+**Count child processes by pwsh (to look for actions done in powershell version 7)**
 ```
 source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 | where like(lower(ParentImage), "%\\pwsh.exe")
@@ -34,7 +26,7 @@ source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 | sort Executions asc
 ```
 
-**Monitor new files created**
+**Monitor new files created (_going to be super noisy, may need further filtering on file extension_)**
 ```
 source="WinEventLog:Microsoft-Windows-Sysmon/Operational" AND EventCode=11
 |table _time, ComputerName, Image, TargetFilename
@@ -64,4 +56,38 @@ by SHA256
 | sort UniqueComputers asc
 | sort TotalEvents asc
 | where UniqueComputers < 3
+```
+
+**Check which process accessed lsass.exe to look for mimikatz/process dumping (_AI generated, untested_)**
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" AND EventCode=10 
+| where match(lower(TargetImage),"lsass[.]exe$") 
+| stats count as accesses values(GrantedAccess) as permissions by ComputerName SourceImage TargetImage 
+| sort -accesses
+```
+
+**Check Remote Execution & Lateral Movement (_AI generated, untested, looks oddly specific_)**
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 
+| where match(lower(ParentImage),"(wmiprvse|wsmprovhost|psexesvc)[.]exe$") AND match(lower(Image),"(cmd|powershell|pwsh|rundll32)[.]exe$") 
+| table _time ComputerName User ParentImage Image CommandLine
+```
+
+**Check for mass copy, archiving and shadow copy execution (_AI generated, untested_)**
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 
+| where match(lower(Image),"(robocopy|rclone|7z|rar|vssadmin|diskshadow|wbadmin)[.]exe$") 
+| table _time ComputerName User ParentImage Image CommandLine
+```
+
+
+  
+  
+## Web Monitoring
+**Monitor w3wp.exe process spawning child processes**
+```
+source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
+| where like(lower(ParentImage), "%\\w3wp.exe")
+| stats count as Executions values(CommandLine) as Commands by ComputerName ParentImage Image
+| sort -Executions
 ```
