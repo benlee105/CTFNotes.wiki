@@ -1,10 +1,10 @@
-_Content below in Splunk Query Language, unless otherwise specified._
+Content below in Splunk Query Language, unless otherwise specified.
   
   
 ## Initial Access
-**Monitor w3wp.exe process spawning child processes**
-- Focused on IIS services
-- RCE in w3wp.exe!
+
+### Monitor w3wp.exe process spawning child processes
+- Focused on IIS services to look for RCE or webshell activity
 - If found, need to find newly written .aspx file on filesystem with sysmon EventCode=11
 ```
 source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
@@ -14,9 +14,9 @@ source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 ```
   
   
-**Monitor WordPress Brute Force Login**
+### Monitor WordPress Brute Force Login
 - Focused on WordPress
-- _AI generated, untested_
+- _AI generated, untested, index or log source may be different_
 ```
 index=webserver source="/var/log/apache2/*access.log*" 
 | eval src=coalesce(clientip,client_ip), path=lower(coalesce(uri,uri_path,request_uri)) 
@@ -27,10 +27,10 @@ index=webserver source="/var/log/apache2/*access.log*"
 ```
   
   
-**Monitor for access to PHP URLs in WordPress site**
+### Monitor for access to PHP URLs in WordPress site
 - Focused on WordPress
 - Look for unusual PHP access, indicator of accessing PHP webshell
-- _AI generated, untested, may be noisy_
+- _AI generated, untested, may be noisy, index or log source may be different_
 ```
 index=webserver source="/var/log/apache2/*access.log*"
 | eval src=coalesce(clientip,client_ip)
@@ -42,9 +42,48 @@ index=webserver source="/var/log/apache2/*access.log*"
 | sort -requests
 ```
   
+### Monitor for access to PHP URLs in WordPress site
+- Look for access to webshell
+- _AI generated, untested, index or log source may be different_
+```
+index=reverseproxy 
+| eval src=coalesce(clientip,src_ip,remote_addr), path=coalesce(uri,uri_path,request_uri), code=tonumber(coalesce(status,status_code)) 
+| where code=403 OR code=404 
+| stats count as hits dc(path) as unique_paths by src 
+| where hits>=20 
+| sort -hits
+```
+
+### Monitor for phishing attachments
+- _AI generated, untested, index or log source may be different_
+```
+index=email
+| eval attachment=lower(coalesce(attachment_name,filename,attachment)) 
+| where match(attachment,"[.](exe|scr|js|jse|vbs|vbe|hta|lnk|iso|img|zip|rar|7z)$") 
+| table _time sender recipient subject attachment verdict
+```
+
+### Monitor mass email spam
+- _AI generated, untested, index or log source may be incorrect_
+```
+index=email 
+| eval snd=lower(coalesce(sender,mail_from)), rcpt=lower(coalesce(recipient,rcpt_to)) 
+| stats count as messages dc(rcpt) as recipients by snd 
+| where recipients>=15 
+| sort -recipients
+```
+
+### Monitor for SSH into Linux server
+```
+index=linux source="/var/log/auth.log*" "sshd" ("Accepted" OR "Failed" OR "Invalid user")
+| rex field=_raw "from (?<src_ip>\d{1,3}(?:\.\d{1,3}){3})"
+| table _time host src_ip _raw
+| sort -_time
+```
   
 ## Execution
-**Count child processes by powershell**
+
+### Count child processes by powershell
 - Focused on Windows
 - To look for actions done via powershell
 ```
@@ -55,7 +94,7 @@ source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 ```
   
   
-**Count child processes by cmd**
+### Count child processes by cmd
 - Focused on Windows
 - To look for actions done via cmd
 ```
@@ -66,9 +105,9 @@ source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 ```
   
 
-**Count child processes by pwsh**
+### Count child processes by pwsh
 - Focused on Windows
-- To look for actions done in powershell version 7
+- To look for actions done in PowerShell version 7
 ```
 source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 | where like(lower(ParentImage), "%\\pwsh.exe")
@@ -76,8 +115,7 @@ source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 | sort Executions asc
 ```
 
-
-**Look for uniquely executed processes**
+### Look for processes executed on less than 4 machines
 - Focused on Windows
 - Caveat - Excludes C:\Windows & Program Files folder
 - May be noisy
@@ -92,7 +130,7 @@ AND Image!="C:\\Program Files (x86)\\*"
 | where UniqueMachines < 4
 ```
 
-**Look for low no. of process execution**
+### Look for low no. of process execution
 - Extract SHA256 from Hashes field in Sysmon logs
 - Then count how many times process has been executed
 - Then check if its only seen on less than 4 machines 
