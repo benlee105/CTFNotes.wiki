@@ -1,4 +1,6 @@
-Content below in Splunk Query Language, unless otherwise specified.
+## Preamble and Useful Links
+1. Content below in Splunk Query Language, unless otherwise specified.  
+2. Sysmon EventCodes can be found [here](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) 
   
   
 ## Initial Access
@@ -74,10 +76,22 @@ index=email
 ```
 
 ### Monitor for SSH into Linux server
+- _AI generated, untested, index or log source may be incorrect_
 ```
 index=linux source="/var/log/auth.log*" "sshd" ("Accepted" OR "Failed" OR "Invalid user")
 | rex field=_raw "from (?<src_ip>\d{1,3}(?:\.\d{1,3}){3})"
 | table _time host src_ip _raw
+| sort -_time
+```
+
+### Monitor for SSH to Fortigate device
+- _AI generated, untested, index or log source may be incorrect_
+- Log ID 0100032001 means Successful Admin login, 0100032002 means Failed Admin Login
+- Sourced from https://community.fortinet.com/fortigate-3/technical-tip-how-to-track-login-and-logout-of-specific-admin-access-201856
+```
+index=fortigate (logid="0100032001" OR logid="0100032002")
+| where method="ssh"
+| table _time devname srcip dstip user status msg
 | sort -_time
 ```
   
@@ -151,9 +165,48 @@ by SHA256
 | where UniqueComputers < 4
 ```
 
+### Suspicious PowerShell command execution
+- Looks for encoded commands & downloads
+- _AI generated, untested_
+```
+source="wineventlog:microsoft-windows-sysmon/operational" EventCode=1 
+| where match(lower(Image),"(powershell|pwsh)[.]exe$") AND match(lower(CommandLine),"(encodedcommand| -enc |frombase64string|downloadstring|invoke-webrequest|iwr )") 
+| table _time ComputerName User ParentImage CommandLine
+```
+
+### Sus files created in WSUSContent folder
+- Monitor unexpected scripts created in WSUScontent folder
+- Unconfirmed if attacker controlled WSUS server can push out content via this method
+- _AI generated, untested_
+```
+source="wineventlog:microsoft-windows-sysmon/operational" host=WSUS* EventCode=11 
+| where like(lower(TargetFilename),"%wsuscontent%") AND match(lower(TargetFilename),"[.](ps1|bat|cmd|aspx|vbs|hta)$") 
+| table _time ComputerName Image TargetFilename
+```
+
 ## Persistence
 - Add in stuff for LNK file, Schtask, Service, Registry
 - And Linux persistence too
+
+### WMI Event Filter Persistence
+- Monitor for WMI event filter persitence
+- _AI generated, may be noisy_
+```
+source="wineventlog:microsoft-windows-sysmon/operational" (EventCode=19 OR EventCode=20 OR EventCode=21) 
+| table _time ComputerName EventCode Name Query Destination User
+```
+
+### New/Modified Admin in Fortigate Device
+- _AI generated, untested_
+- Based on [Source_1](https://community.fortinet.com/fortigate-3/technical-tip-difference-between-logid-0100044547-and-logid-0100044546-which-are-generated-when-configuration-is-changed-in-the-fortigate-203472) and [Source_2](https://community.fortinet.com/fortigate-3/technical-tip-who-created-a-system-administrator-user-and-when-it-has-been-created-201540?utm_source=chatgpt.com)
+```
+index=fortigate type=event subtype=system
+| where logid="0100044547"
+| where cfgpath="system.admin"
+| where action IN ("Add","Edit","Delete")
+| table _time devname user ui action cfgobj cfgattr msg
+| sort -_time
+```
 
 ## Privilege Escalation
 - Look for Domain Admin user login
@@ -167,7 +220,9 @@ by SHA256
   
   
 ## Credential Access
-**Check which process accessed lsass.exe to look for mimikatz/process dumping**
+
+### LSASS Process Access
+- Identify processes accessing LSASS, potentially indicating credential dumping
 - _AI generated, untested_
 ```
 source="WinEventLog:Microsoft-Windows-Sysmon/Operational" AND EventCode=10 
@@ -178,10 +233,12 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" AND EventCode=10
   
   
 ## Discovery
-
+- Look for high amount of ports accessed from single host
   
 ## Lateral Movement
-**Check Remote Execution & Lateral Movement**
+- Need to add in lateral movement methods from Hunt Evil poster
+
+### Check Remote Execution & Lateral Movement
 - _AI generated, untested, looks oddly specific_
 ```
 source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 
@@ -189,7 +246,7 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 | table _time ComputerName User ParentImage Image CommandLine
 ```
 
-**Monitor Failed Windows logons by source IP**
+### Monitor Failed Windows logons by source IP
 - Look for brute force or password sprays
 index=windows EventCode=4625
 | eval SourceIP=coalesce(IpAddress,Source_Network_Address)
@@ -197,8 +254,9 @@ index=windows EventCode=4625
 | stats count as Failures dc(TargetUserName) as UniqueAccounts
         values(TargetUserName) as Accounts by SourceIP
 | sort -Failures
-
-**Monitor Successful Network & RDP Logons**
+  
+  
+### Monitor Successful Network & RDP Logons
 - Look for lateral movement
 index=windows EventCode=4624 (LogonType=3 OR LogonType=10)
 | eval SourceIP=coalesce(IpAddress,Source_Network_Address)
@@ -210,7 +268,8 @@ index=windows EventCode=4624 (LogonType=3 OR LogonType=10)
   
   
 ## Collection
-**Check for mass copy, archiving and shadow copy execution**
+
+### Check for mass copy, archiving and shadow copy execution
 - _AI generated, untested_
 ```
 source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 
@@ -220,7 +279,8 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 
   
 ## Command and Control
-**Monitor new files created**
+
+### Monitor new files created
 - Add or remove file extensions as required
 - (?i) means case-insensitive matching.
 - \. means match a literal dot.
@@ -233,6 +293,9 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" AND EventCode=11
 
 
 ## Exfiltration
+- Look for large size traffic
 
 ## Impact
-
+- Look for a lot of txt files created
+- Look for host with sudden increase in file renames based on Sysmon
+- Look for KMS server config changes
