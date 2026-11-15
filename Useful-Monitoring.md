@@ -284,17 +284,85 @@ by SHA256
 | sort TotalEvents asc
 | where UniqueComputers < 4
 ```
+  
+### Persistence - Startup Folder
+- Persistence in startup folders
+- _AI generated, untested_
+- Many variations as we don't know what logs there are
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=11
+| where match(TargetFilename,"(?i)\\(Start Menu\\Programs\\Startup|ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\StartUp)\\")
+| table _time ComputerName User Image TargetFilename
+| sort -_time
+```
 
+### Persistence - Schtask
+- Persistence via scheduled task modification and creation.
+- _AI generated, untested_
+```
+source="WinEventLog:Security" (EventCode=4698 OR EventCode=4702)
+| table _time ComputerName SubjectUserName TaskName TaskContent
+| sort -_time
+```
+Or
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
+| where match(Image,"(?i)\\schtasks\.exe$")
+| where match(CommandLine,"(?i)(/create|/change)")
+| table _time ComputerName User ParentImage Image CommandLine
+| sort -_time
+```
+Or
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
+| where match(Image,"(?i)\\(powershell|pwsh)\.exe$")
+| where match(CommandLine,"(?i)\b(Register-ScheduledTask|Set-ScheduledTask|New-ScheduledTask|Unregister-ScheduledTask|Enable-ScheduledTask|Disable-ScheduledTask)\b")
+| table _time ComputerName User ParentImage Image CommandLine
+| sort -_time
+```
+Or
+```
+source="WinEventLog:Microsoft-Windows-PowerShell/Operational" EventCode=4104
+| where match(ScriptBlockText,"(?i)\b(Register-ScheduledTask|Set-ScheduledTask|New-ScheduledTask|Unregister-ScheduledTask|Enable-ScheduledTask|Disable-ScheduledTask)\b")
+| table _time ComputerName User ScriptBlockText
+| sort -_time
+```
 
-### WMI Event Filter Persistence
+### Persistence - Service
+- Monitor service creation and modification
+- _AI generated, untested_
+- Event code 7045 for creation, 7040 for modification
+```
+source="WinEventLog:System" EventCode=7045
+| table _time ComputerName ServiceName ServiceFileName ServiceType StartType AccountName
+| sort -_time
+```
+
+```
+source="WinEventLog:System" EventCode=7040
+| table _time ComputerName ServiceName Message
+| sort -_time
+```
+
+### Persistence - Registry
+- Check common registry persistence paths
+- Path will lead to malicious executable or script
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=13
+| where match(TargetObject,"(?i)\\(Run|RunOnce|RunOnceEx|Policies\\Explorer\\Run)\\")
+| table _time ComputerName User Image TargetObject Details
+| sort -_time
+```
+
+### Persistence - WMI Event Filter
 - Monitor for WMI event filter persitence
-- _AI generated, may be noisy_
+- _AI generated, untested, may be noisy_
 ```
 source="wineventlog:microsoft-windows-sysmon/operational" (EventCode=19 OR EventCode=20 OR EventCode=21) 
 | table _time ComputerName EventCode Name Query Destination User
 ```
-  
-  
+
 ### Check Remote Execution & Lateral Movement
 - _AI generated, untested, looks oddly specific_
 ```
@@ -349,7 +417,6 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 ```
 
 ### More stuff to add in
-- Add in persistence stuff for LNK file, Schtask, Service, Registry
 - Need to add in lateral movement methods from Hunt Evil poster
 - Disable Sysmon
 - Look for a surge in files created or modified, indicating ransomware
