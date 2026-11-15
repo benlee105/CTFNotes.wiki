@@ -248,7 +248,7 @@ source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 ```
 
 
-### Look for processes executed on less than 4 machines
+### Execution - Look for processes executed on less than 4 machines
 - Focused on Windows, to find undetected malware
 - Caveat - Excludes C:\Windows & Program Files folder
 - May be noisy
@@ -264,7 +264,7 @@ AND Image!="C:\\Program Files (x86)\\*"
 ```
 
 
-### Look for low no. of process execution
+### Execution - Look for low no. of process execution
 - Focused on Windows to find undetected malware
 - Extract SHA256 from Hashes field in Sysmon logs
 - Then count how many times process has been executed
@@ -364,6 +364,55 @@ source="wineventlog:microsoft-windows-sysmon/operational" (EventCode=19 OR Event
 | table _time ComputerName EventCode Name Query Destination User
 ```
 
+Discovery - Mass Port Scan
+- Monitor machines with high amount of ports accessed, indicating Port Scan activity
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
+| where Protocol="tcp"
+| bin _time span=5m
+| stats count as Connections
+        dc(DestinationIp) as UniqueDestinations
+        dc(DestinationPort) as UniquePorts
+        values(Image) as Processes
+        by _time ComputerName SourceIp
+| where UniqueDestinations>=10 OR UniquePorts>=5
+| sort -UniqueDestinations
+```
+
+Discovery - One Port, Many Hosts
+- Port Scan for one port, many hosts
+- Note that doing this through Arkime is the better way
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
+| where Protocol="tcp"
+| bin _time span=5m
+| stats count as Connections
+        dc(DestinationIp) as UniqueDestinations
+        values(DestinationIp) as Destinations
+        values(Image) as Processes
+        by _time ComputerName SourceIp DestinationPort
+| where UniqueDestinations>=10
+| sort -UniqueDestinations
+```
+
+Discovery - Many Ports, One Host
+- Port scan for many ports, One Host
+- Note that doing this through Arkime is the better way
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
+| where Protocol="tcp"
+| bin _time span=5m
+| stats count as Connections
+        dc(DestinationPort) as UniquePorts
+        values(DestinationPort) as Ports
+        values(Image) as Processes
+        by _time ComputerName SourceIp DestinationIp
+| where UniquePorts>=10
+| sort -UniquePorts
+```
 
 ### Lateral Movement - PSExec & WinRM
 - Catches PSExec and WinRM lateral movement methods
