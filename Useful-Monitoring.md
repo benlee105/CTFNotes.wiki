@@ -286,6 +286,56 @@ by SHA256
 | where UniqueComputers < 4
 ```
   
+### Discovery - Mass Port Scan
+- Monitor machines with high amount of ports accessed, indicating Port Scan activity
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
+| where Protocol="tcp"
+| bin _time span=5m
+| stats count as Connections
+        dc(DestinationIp) as UniqueDestinations
+        dc(DestinationPort) as UniquePorts
+        values(Image) as Processes
+        by _time ComputerName SourceIp
+| where UniqueDestinations>=10 OR UniquePorts>=5
+| sort -UniqueDestinations
+```
+
+### Discovery - One Port, Many Hosts
+- Port Scan for one port, many hosts
+- Note that doing this through Arkime is the better way
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
+| where Protocol="tcp"
+| bin _time span=5m
+| stats count as Connections
+        dc(DestinationIp) as UniqueDestinations
+        values(DestinationIp) as Destinations
+        values(Image) as Processes
+        by _time ComputerName SourceIp DestinationPort
+| where UniqueDestinations>=10
+| sort -UniqueDestinations
+```
+  
+### Discovery - Many Ports, One Host
+- Port scan for many ports, One Host
+- Note that doing this through Arkime is the better way
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
+| where Protocol="tcp"
+| bin _time span=5m
+| stats count as Connections
+        dc(DestinationPort) as UniquePorts
+        values(DestinationPort) as Ports
+        values(Image) as Processes
+        by _time ComputerName SourceIp DestinationIp
+| where UniquePorts>=10
+| sort -UniquePorts
+```
+  
 ### Persistence - Startup Folder
 - Persistence in startup folders
 - _AI generated, untested_
@@ -296,9 +346,44 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=11
 | table _time ComputerName User Image TargetFilename
 | sort -_time
 ```
-
-### Persistence - Schtask
-- Persistence via scheduled task modification and creation.
+  
+### Persistence - Registry
+- Check common registry persistence paths
+- Path will lead to malicious executable or script
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=13
+| where match(TargetObject,"(?i)\\(Run|RunOnce|RunOnceEx|Policies\\Explorer\\Run)\\")
+| table _time ComputerName User Image TargetObject Details
+| sort -_time
+```
+  
+### Persistence - WMI Event Filter
+- Monitor for WMI event filter persitence
+- _AI generated, untested, may be noisy_
+```
+source="wineventlog:microsoft-windows-sysmon/operational" (EventCode=19 OR EventCode=20 OR EventCode=21) 
+| table _time ComputerName EventCode Name Query Destination User
+```
+  
+### Persistence & Lateral Movement - Services
+- Service creation and modification
+- _AI generated, untested_
+- Event code 7045 for creation, 7040 for modification
+```
+source="WinEventLog:System" EventCode=7045
+| table _time ComputerName ServiceName ServiceFileName ServiceType StartType AccountName
+| sort -_time
+```
+And
+```
+source="WinEventLog:System" EventCode=7040
+| table _time ComputerName ServiceName Message
+| sort -_time
+```
+  
+### Persistence & Lateral Movement - Schtask
+- Scheduled task modification and creation.
 - _AI generated, untested_
 ```
 source="WinEventLog:Security" (EventCode=4698 OR EventCode=4702)
@@ -329,90 +414,6 @@ source="WinEventLog:Microsoft-Windows-PowerShell/Operational" EventCode=4104
 | sort -_time
 ```
 
-### Persistence - Service
-- Monitor service creation and modification
-- _AI generated, untested_
-- Event code 7045 for creation, 7040 for modification
-```
-source="WinEventLog:System" EventCode=7045
-| table _time ComputerName ServiceName ServiceFileName ServiceType StartType AccountName
-| sort -_time
-```
-And
-```
-source="WinEventLog:System" EventCode=7040
-| table _time ComputerName ServiceName Message
-| sort -_time
-```
-
-### Persistence - Registry
-- Check common registry persistence paths
-- Path will lead to malicious executable or script
-- _AI generated, untested_
-```
-source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=13
-| where match(TargetObject,"(?i)\\(Run|RunOnce|RunOnceEx|Policies\\Explorer\\Run)\\")
-| table _time ComputerName User Image TargetObject Details
-| sort -_time
-```
-
-### Persistence - WMI Event Filter
-- Monitor for WMI event filter persitence
-- _AI generated, untested, may be noisy_
-```
-source="wineventlog:microsoft-windows-sysmon/operational" (EventCode=19 OR EventCode=20 OR EventCode=21) 
-| table _time ComputerName EventCode Name Query Destination User
-```
-
-Discovery - Mass Port Scan
-- Monitor machines with high amount of ports accessed, indicating Port Scan activity
-- _AI generated, untested_
-```
-source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
-| where Protocol="tcp"
-| bin _time span=5m
-| stats count as Connections
-        dc(DestinationIp) as UniqueDestinations
-        dc(DestinationPort) as UniquePorts
-        values(Image) as Processes
-        by _time ComputerName SourceIp
-| where UniqueDestinations>=10 OR UniquePorts>=5
-| sort -UniqueDestinations
-```
-
-Discovery - One Port, Many Hosts
-- Port Scan for one port, many hosts
-- Note that doing this through Arkime is the better way
-- _AI generated, untested_
-```
-source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
-| where Protocol="tcp"
-| bin _time span=5m
-| stats count as Connections
-        dc(DestinationIp) as UniqueDestinations
-        values(DestinationIp) as Destinations
-        values(Image) as Processes
-        by _time ComputerName SourceIp DestinationPort
-| where UniqueDestinations>=10
-| sort -UniqueDestinations
-```
-
-Discovery - Many Ports, One Host
-- Port scan for many ports, One Host
-- Note that doing this through Arkime is the better way
-- _AI generated, untested_
-```
-source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
-| where Protocol="tcp"
-| bin _time span=5m
-| stats count as Connections
-        dc(DestinationPort) as UniquePorts
-        values(DestinationPort) as Ports
-        values(Image) as Processes
-        by _time ComputerName SourceIp DestinationIp
-| where UniquePorts>=10
-| sort -UniquePorts
-```
 
 ### Lateral Movement - PSExec & WinRM
 - Catches PSExec and WinRM lateral movement methods
@@ -433,7 +434,7 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
 | table _time ComputerName User Image SourceIp DestinationIp DestinationPort
 | sort -_time
 ```
-
+  
   
 ### Lateral Movement - Monitor Successful Network & RDP Logons
 - Look for lateral movement
@@ -448,6 +449,7 @@ index=windows EventCode=4624 (LogonType=3 OR LogonType=10)
 | sort -Logons
 ```
   
+
 ### Lateral Movement - Monitor Failed Windows logons by source IP
 - Look for brute force or password sprays in network
 ```
@@ -458,7 +460,7 @@ index=windows EventCode=4625
         values(TargetUserName) as Accounts by SourceIP
 | sort -Failures
 ```
-
+  
 ### Lateral Movement - Remote Execution using WMI
 - Remote command execution using WMI. Searches for keywords only.
 ```
@@ -507,22 +509,12 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 ```
 
 ### More stuff to add in
-- Need to add in lateral movement methods from Hunt Evil poster
 - Look for a surge in files created or modified, indicating ransomware
 
 
 
 
-## WSUS Monitoring 
-### Sus files created in WSUSContent folder
-- Monitor unexpected scripts created in WSUScontent folder
-- Unconfirmed if attacker controlled WSUS server can push out content via this method
-- _AI generated, untested_
-```
-source="wineventlog:microsoft-windows-sysmon/operational" host=WSUS* EventCode=11 
-| where like(lower(TargetFilename),"%wsuscontent%") AND match(lower(TargetFilename),"[.](ps1|bat|cmd|aspx|vbs|hta)$") 
-| table _time ComputerName Image TargetFilename
-```
+
 
 
 ## SEP Monitoring
@@ -537,7 +529,6 @@ index=symantec
 ```
 
 ### SEP Alerting
-- Look for SEP alerts from Windows event logs
 - Unfortunately, ChatGPT also doesn't know.
 - However, SEP events appear in Windows logs before, let's see.
 
@@ -564,6 +555,16 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=5
 ```
 
 ## Linux Monitoring
+### Monitor for SSH into Linux server
+- _AI generated, untested, index or log source may be incorrect_
+```
+index=linux source="/var/log/auth.log*" "sshd" ("Accepted" OR "Failed" OR "Invalid user")
+| rex field=_raw "from (?<src_ip>\d{1,3}(?:\.\d{1,3}){3})"
+| table _time host src_ip _raw
+| sort -_time
+```
+
+### Monitor for 
 - Look for Linux persistence
 - Look for root usage
 - Disable Syslog
@@ -580,3 +581,15 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=5
 
 ## KMS Monitoring
 - Look for KMS server config changes, to check for mass disruption
+
+
+## WSUS Monitoring 
+### Sus files created in WSUSContent folder
+- Monitor unexpected scripts created in WSUScontent folder
+- Unconfirmed if attacker controlled WSUS server can push out content via this method
+- _AI generated, untested_
+```
+source="wineventlog:microsoft-windows-sysmon/operational" host=WSUS* EventCode=11 
+| where like(lower(TargetFilename),"%wsuscontent%") AND match(lower(TargetFilename),"[.](ps1|bat|cmd|aspx|vbs|hta)$") 
+| table _time ComputerName Image TargetFilename
+```
