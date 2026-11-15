@@ -458,7 +458,25 @@ index=windows EventCode=4625
         values(TargetUserName) as Accounts by SourceIP
 | sort -Failures
 ```
-  
+
+### Lateral Movement - Remote Execution using WMI
+- Remote command execution using WMI. Searches for keywords only.
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
+| where (
+    match(Image,"(?i)\\wmic\.exe$")
+    AND match(CommandLine,"(?i)/node\s*:")
+)
+OR (
+    match(Image,"(?i)\\(powershell|pwsh)\.exe$")
+    AND match(CommandLine,"(?i)\bInvoke-WmiMethod\b")
+    AND match(CommandLine,"(?i)-(ComputerName|Computer)\b")
+)
+| table _time ComputerName User ParentImage Image CommandLine
+| sort -_time
+```
+
+
 ### Stealth - Sysmon service stopped
 - Check for stoppage of Sysmon, indicating attacker covering tracks
 - _AI generated, untested_
