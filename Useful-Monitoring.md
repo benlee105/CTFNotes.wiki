@@ -536,6 +536,12 @@ index=symantec
 | sort -_time
 ```
 
+### SEP Alerting
+- Look for SEP alerts from Windows event logs
+- Unfortunately, ChatGPT also doesn't know.
+- However, SEP events appear in Windows logs before, let's see.
+
+
 ### SEP Service Stop commands
 - Look for SEP disabled
 - _AI generated, untested_
