@@ -206,7 +206,7 @@ index=fortigate type=event subtype=system
 
 ## Windows Monitoring
 
-### Suspicious PowerShell command execution
+### Execution - Suspicious PowerShell command execution
 - Looks for encoded commands & downloads
 - _AI generated, untested_
 ```
@@ -215,7 +215,7 @@ source="wineventlog:microsoft-windows-sysmon/operational" EventCode=1
 | table _time ComputerName User ParentImage CommandLine
 ```
 
-### Count child processes by powershell
+### Execution - Count child processes by powershell
 - Focused on Windows
 - To look for actions done via powershell
 ```
@@ -226,7 +226,7 @@ source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 ```
   
   
-### Count child processes by cmd
+### Execution - Count child processes by cmd
 - Focused on Windows
 - To look for actions done via cmd
 ```
@@ -237,7 +237,7 @@ source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 ```
   
 
-### Count child processes by pwsh
+### Execution - Count child processes by pwsh
 - Focused on Windows
 - To look for actions done in PowerShell version 7
 ```
@@ -249,7 +249,7 @@ source="wineventlog:microsoft-windows-sysmon/operational" AND EventCode=1
 
 
 ### Look for processes executed on less than 4 machines
-- Focused on Windows
+- Focused on Windows, to find undetected malware
 - Caveat - Excludes C:\Windows & Program Files folder
 - May be noisy
 ```
@@ -265,6 +265,7 @@ AND Image!="C:\\Program Files (x86)\\*"
 
 
 ### Look for low no. of process execution
+- Focused on Windows to find undetected malware
 - Extract SHA256 from Hashes field in Sysmon logs
 - Then count how many times process has been executed
 - Then check if its only seen on less than 4 machines 
@@ -337,7 +338,7 @@ source="WinEventLog:System" EventCode=7045
 | table _time ComputerName ServiceName ServiceFileName ServiceType StartType AccountName
 | sort -_time
 ```
-
+And
 ```
 source="WinEventLog:System" EventCode=7040
 | table _time ComputerName ServiceName Message
@@ -363,16 +364,29 @@ source="wineventlog:microsoft-windows-sysmon/operational" (EventCode=19 OR Event
 | table _time ComputerName EventCode Name Query Destination User
 ```
 
-### Check Remote Execution & Lateral Movement
-- _AI generated, untested, looks oddly specific_
+
+### Lateral Movement - PSExec & WinRM
+- Catches PSExec and WinRM lateral movement methods
+- _AI generated, untested_
 ```
 source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 
-| where match(lower(ParentImage),"(wmiprvse|wsmprovhost|psexesvc)[.]exe$") AND match(lower(Image),"(cmd|powershell|pwsh|rundll32)[.]exe$") 
+| where match(lower(ParentImage),"(wmiprvse|wsmprovhost|psexesvc)[.]exe$")
 | table _time ComputerName User ParentImage Image CommandLine
 ```
+
+
+### Lateral Movement - Monitor WinRM traffic 
+- Catches machines with WinRM traffic over ports 5985 and 5986
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
+| where DestinationPort IN (5985,5986)
+| table _time ComputerName User Image SourceIp DestinationIp DestinationPort
+| sort -_time
+```
+
   
-  
-### Monitor Successful Network & RDP Logons
+### Lateral Movement - Monitor Successful Network & RDP Logons
 - Look for lateral movement
 - _AI generated, untested_
 ```
@@ -385,8 +399,8 @@ index=windows EventCode=4624 (LogonType=3 OR LogonType=10)
 | sort -Logons
 ```
   
-### Monitor Failed Windows logons by source IP
-- Look for brute force or password sprays
+### Lateral Movement - Monitor Failed Windows logons by source IP
+- Look for brute force or password sprays in network
 ```
 index=windows EventCode=4625
 | eval SourceIP=coalesce(IpAddress,Source_Network_Address)
@@ -396,6 +410,15 @@ index=windows EventCode=4625
 | sort -Failures
 ```
   
+### Stealth - Sysmon service stopped
+- Check for stoppage of Sysmon, indicating attacker covering tracks
+- _AI generated, untested_
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=4
+| where match(State,"(?i)stopped")
+| table _time ComputerName State Version
+| sort -_time
+
+
   
 ### LSASS Process Access
 - Identify processes accessing LSASS, potentially indicating credential dumping
@@ -418,7 +441,6 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 
 ### More stuff to add in
 - Need to add in lateral movement methods from Hunt Evil poster
-- Disable Sysmon
 - Look for a surge in files created or modified, indicating ransomware
 
 
