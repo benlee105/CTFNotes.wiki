@@ -489,7 +489,7 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=4
 
 
   
-### LSASS Process Access
+### Credential Access - LSASS Process Access
 - Identify processes accessing LSASS, potentially indicating credential dumping
 - _AI generated, untested_
 ```
@@ -499,8 +499,41 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" AND EventCode=10
 | sort -accesses
 ```
 
+### Credential Access - Windows Credential Manager Access
+- Identify foes accessing secrets
+- _AI generated, untested, may have lots of false positives_
+```
+source="WinEventLog:Security" EventCode=5379
+| table _time ComputerName SubjectUserName TargetName ReadOperation CountOfCredentialsReturned ClientProcessId
+| sort -_time
+```
+AND
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
+| where (
+    match(Image,"(?i)\\vaultcmd\.exe$")
+    AND match(CommandLine,"(?i)/(list|listcreds|listproperties)\b")
+)
+OR (
+    match(Image,"(?i)\\cmdkey\.exe$")
+    AND match(CommandLine,"(?i)/list\b")
+)
+OR (
+    match(Image,"(?i)\\rundll32\.exe$")
+    AND match(CommandLine,"(?i)keymgr\.dll")
+)
+| table _time ComputerName User ParentImage Image CommandLine
+| sort -_time
+```
+AND (if CredentialManager & SecretManagement module is installed in PowerShell)
+```
+source="WinEventLog:Microsoft-Windows-PowerShell/Operational" EventCode=4104
+| where match(ScriptBlockText,"(?i)(CredEnumerate|CredRead|Get-.*Credential|Get-StoredCredential|Get-VaultCredential|Get-SecretInfo|PasswordVault|CredentialManager)")
+| table _time ComputerName ScriptBlockText
+| sort -_time
+```
 
-### Check for mass copy, archiving and shadow copy execution
+### Collection - Check for mass copy, archiving and shadow copy execution
 - _AI generated, untested_
 ```
 source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 
@@ -508,10 +541,20 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 | table _time ComputerName User ParentImage Image CommandLine
 ```
 
-### More stuff to add in
-- Look for a surge in files created or modified, indicating ransomware
-
-
+### Impact
+- Detect unusually high file creation or overwrite activity originating from individual processes
+- Threshold is set at 30 unique files at the moment, but can be adjusted higher or lower
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=11
+| bin _time span=1m
+| stats count as FilesCreated
+        dc(TargetFilename) as UniqueFiles
+        values(Image) as Processes
+        by _time ComputerName Image
+| where UniqueFiles>=30
+| sort -UniqueFiles
+```
 
 
 
@@ -529,9 +572,13 @@ index=symantec
 ```
 
 ### SEP Alerting
-- Unfortunately, ChatGPT also doesn't know.
-- However, SEP events appear in Windows logs before, let's see.
-
+- List out SEP malware alerts
+- _AI generated, untested_
+```
+source="WinEventLog:Symantec Endpoint Protection Client" EventCode=51
+| table _time ComputerName EventCode Message
+| sort -_time
+```
 
 ### SEP Service Stop commands
 - Look for SEP disabled
