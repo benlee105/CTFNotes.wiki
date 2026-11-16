@@ -1,5 +1,7 @@
 ## Preamble
-1. SANS [Network Forensics Poster](https://github.com/deepanshusood/SANS-Posters/blob/main/36.%20Network%20Forensics%20Poster.pdf) for tips on ELK, Arkime & suspicious behaviour in network traffic
+1. Content below in Kibana Query Language, unless otherwise specified.
+2. Sample Kibana Query Language examples can be found [here](https://docs.publishing.service.gov.uk/manual/kibana.html) as well as [here](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql#_combining_multiple_queries)
+3. SANS [Network Forensics Poster](https://github.com/deepanshusood/SANS-Posters/blob/main/36.%20Network%20Forensics%20Poster.pdf) for tips on ELK, Arkime & suspicious behaviour in network traffic
 
 
 ## Persistence - OpenEMR Audit Logs 
