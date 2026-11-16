@@ -482,11 +482,12 @@ OR (
 ### Stealth - Sysmon service stopped
 - Check for stoppage of Sysmon, indicating attacker covering tracks
 - _AI generated, untested_
+```
 source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=4
 | where match(State,"(?i)stopped")
 | table _time ComputerName State Version
 | sort -_time
-
+```
 
   
 ### Credential Access - LSASS Process Access
@@ -961,6 +962,28 @@ source="wineventlog:microsoft-windows-sysmon/operational" host=WSUS* EventCode=1
 ```
 source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 | where match(CommandLine,"(?i)(SharpDPAPI|SharpChrome|Login Data|Local State|Web Data|logins\.json|key4\.db|CryptUnprotectData|ProtectedData|passwords|cookies|browsercookies)")
+| table _time ComputerName User ParentImage Image CommandLine
+| sort -_time
+```
+
+### USB devices attached to PC
+- Hunt for USB devices attached to PC, as a potential initial foothold to launch malware
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" (EventCode=12 OR EventCode=13)
+| where match(TargetObject,"(?i)\\(USBSTOR|USB)\\")
+| table _time ComputerName EventCode Image TargetObject Details
+| sort -_time
+```
+
+
+### Processes Launched from USB
+- Identify potential executable launching from D: to Z:
+- May not be USB drives, but worth a shot to look
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
+| where match(Image,"(?i)^[D-Z]:\\.*\.(exe|scr|com|pif)$")
 | table _time ComputerName User ParentImage Image CommandLine
 | sort -_time
 ```
