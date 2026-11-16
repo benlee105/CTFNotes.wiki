@@ -1010,3 +1010,13 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 | table _time ComputerName User ParentImage Image CommandLine
 | sort -_time
 ```
+
+
+### Monitor for RCE on Artica Proxy (CVE-2024-2054)
+- https://www.exploit-db.com/exploits/52146
+
+### Monitor for RCE on WSUS (CVE-2025-59287)
+- https://unit42.paloaltonetworks.com/microsoft-cve-2025-59287/
+
+### Monitor for RCE on A10 Reverse Proxy (CVE-2024-30368/CVE-2024-30369)
+- https://support.a10networks.com/support/security_advisory/cve-2024-30368-cve-2024-30369-a10-acos-command-injection-remote-code-execution-privilege-escalation/
