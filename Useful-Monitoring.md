@@ -561,15 +561,6 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=11
 
 
 ## SEP Monitoring
-### SEPM Alerting
-- Look for SEP alerts from SEPM server
-- _AI generated, untested, need to test if we even have logs from SEPM server_
-```
-index=symantec
-| search "Virus" OR "Trojan" OR "Malware" OR "Risk" OR "Quarantined" OR "Infected" OR "Heuristic"
-| table _time host severity action signature file_name _raw
-| sort -_time
-```
 
 ### SEP Alerting
 - List out SEP malware alerts
@@ -601,6 +592,31 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=5
 | sort -_time
 ```
 
+### SEP Auto Protect Disabled
+- Look for SEP Auto Protection being disabled. Also checks in case its re-enabled again for false positives.
+- _AI generated, untested_
+```
+source="WinEventLog:Symantec Endpoint Protection Client"
+(EventCode=23 OR EventCode=24)
+| eval ProtectionStatus=case(
+    EventCode=23,"Enabled",
+    EventCode=24,"Disabled"
+)
+| table _time ComputerName ProtectionStatus Message
+| sort -_time
+```
+
+### SEPM Alerting
+- Look for SEP alerts from SEPM server
+- _AI generated, untested, need to test if we even have logs from SEPM server_
+```
+index=symantec
+| search "Virus" OR "Trojan" OR "Malware" OR "Risk" OR "Quarantined" OR "Infected" OR "Heuristic"
+| table _time host severity action signature file_name _raw
+| sort -_time
+```
+
+
 ## Linux Monitoring
 ### Monitor for SSH into Linux server
 - _AI generated, untested, index or log source may be incorrect_
@@ -621,10 +637,12 @@ index=linux source="/var/log/auth.log*" "sshd" ("Accepted" OR "Failed" OR "Inval
 - Look for high amount of ports accessed from single host
 - Look for large size traffic out
 
+
 ## AD related
 - Look for Kerberoasting attempt
 - Look for DCSync
 - Extraction of ntds.dit
+
 
 ## KMS Monitoring
 - Look for KMS server config changes, to check for mass disruption
