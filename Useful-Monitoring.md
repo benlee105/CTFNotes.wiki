@@ -619,7 +619,7 @@ index=symantec
 
 ## Linux Monitoring
 
-### Initial Access - Monitor for SSH into Linux server
+### Initial Access - Monitor for SSH into Unix server
 - _AI generated, untested, index or log source may be incorrect_
 ```
 index=ubuntu_hosts source="/var/log/auth.log*" "sshd" ("Accepted" OR "Failed" OR "Invalid user")
@@ -629,16 +629,13 @@ index=ubuntu_hosts source="/var/log/auth.log*" "sshd" ("Accepted" OR "Failed" OR
 | table _time host src_ip username _raw
 | sort -_time
 ```
-- Look for Linux persistence
-- Look for root usage
-- Disable Syslog
 
 
 ### Initial Access - SSH Brute Force
 - Track brute force SSH attempts
 - _AI generated, untested_
 ```
-index=linux source="/var/log/auth.log*" "Failed password" 
+index=ubuntu_hosts source="/var/log/auth.log*" "Failed password" 
 | rex field=_raw "Failed password for (?:invalid user )?(?<user>\S+) from (?<src_ip>\S+)" 
 | bin _time span=5m 
 | stats count as Failures dc(user) as Users by _time host src_ip 
@@ -650,7 +647,7 @@ index=linux source="/var/log/auth.log*" "Failed password"
 - Track direct SSH into root, unsure if this is common or not
 - _AI generated, untested_
 ```
-index=linux source="/var/log/auth.log*" ("Accepted password for root" OR "Accepted publickey for root" OR "Accepted keyboard-interactive/pam for root") 
+index=ubuntu_hosts source="/var/log/auth.log*" ("Accepted password for root" OR "Accepted publickey for root" OR "Accepted keyboard-interactive/pam for root") 
 | rex field=_raw "from (?<src_ip>\S+)" 
 | table _time host src_ip _raw
 ```
@@ -659,7 +656,7 @@ index=linux source="/var/log/auth.log*" ("Accepted password for root" OR "Accept
 - Tracks creation of new user on Linux machine for persistence
 - _AI generated, untested_
 ```
-index=linux source="/var/log/auth.log*" "new user:" 
+index=ubuntu_hosts source="/var/log/auth.log*" "new user:" 
 | rex field=_raw "name=(?<new_user>[^, ]+)" 
 | where isnotnull(new_user) 
 | table _time host new_user _raw
@@ -669,26 +666,52 @@ index=linux source="/var/log/auth.log*" "new user:"
 - Tracks password changes
 - _AI generated, untested_
 ```
-index=linux source="/var/log/auth.log*" 
+index=ubuntu_hosts source="/var/log/auth.log*" 
 | where match(_raw,"(?i)(password changed for|password for .* changed|pam_unix(passwd:chauthtok))") 
 | table _time host _raw
 ```
 
 ### Persistence - SSH Config changes
 - Look for sudo commands targeting SSH authorized keys or server config
+- _AI generated, untested_
 ```
-index=linux source="/var/log/auth.log*" "COMMAND=" 
+index=ubuntu_hosts source="/var/log/auth.log*" "COMMAND=" 
 | where match(lower(_raw),"command=.*(authorized_keys|sshd_config)") 
 | table _time host _raw
 ```
 
+
+### Persistence - Bash Shell Startup File Modification
+- Look for modification to bash config files
+- _AI generated, untested_
+```
+index=linux source="/var/log/auth.log*" "COMMAND=" 
+| where match(lower(_raw),"command=.*([.]bashrc|[.]profile|/etc/profile[.]d/|/etc/bash[.]bashrc|/etc/rc[.]local)") 
+| table _time host _raw
+```
+
+
+### Persistence / Privilege Escalation - SUID SGID Modification
+- Look for sudo commands attempting to set SUID or SGID permissions on files
+- _AI generated, untested_
+```
+index=linux source="/var/log/auth.log*" "COMMAND=" 
+| where match(_raw,"(?i)COMMAND=.*chmod.*(u[+]s\|[2467][0-7]{3})") 
+| table _time host _raw
+```
+
+
 ### Privilege Escalation - Adding user to privileged groups
 - Tracks adding of user to privileged groups
 ```
-index=linux source="/var/log/auth.log*" (usermod OR gpasswd OR adduser) 
+index=ubuntu_hosts source="/var/log/auth.log*" (usermod OR gpasswd OR adduser) 
 | where match(_raw,"(?i)(add.*to group \|group.*)(sudo\|wheel\|adm)") 
 | table _time host _raw
 ```
+
+
+
+
 
 ## Network Patterns
 - Look for high amount of ports accessed from single host
