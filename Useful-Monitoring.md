@@ -541,7 +541,7 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 | table _time ComputerName User ParentImage Image CommandLine
 ```
 
-### Impact
+### Impact - Mass file creation/overwrite
 - Detect unusually high file creation or overwrite activity originating from individual processes
 - Threshold is set at 30 unique files at the moment, but can be adjusted higher or lower
 - _AI generated, untested_
@@ -556,9 +556,56 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=11
 | sort -UniqueFiles
 ```
 
+### Command and Control - Rare IP
+- Look for 3 or fewer unique hosts connecting to an IP
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3 earliest=-5h
+| eval Host=coalesce(ComputerName, host)
+| where lower(Initiated)="true"
+| stats dc(Host) as HostCount
+        values(Host) as Hosts
+        values(Image) as Processes
+        values(DestinationPort) as Ports
+        count as Connections
+        by DestinationIp
+| where HostCount<=3
+| sort HostCount -Connections
+```
 
+### Command & Control - Processes Connecting to Rare IP
+- Check for processes connecting to rare IPs
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3 earliest=-5h
+| eval Host=coalesce(ComputerName, host)
+| where lower(Initiated)="true"
+| eventstats dc(Host) as HostCount by DestinationIp
+| where HostCount<=3
+| stats count as Connections
+        values(User) as Users
+        values(DestinationPort) as Ports
+        values(DestinationHostname) as Hostnames
+        by DestinationIp HostCount Host Image
+| sort HostCount -Connections
+```
 
-
+### Command & Control - Rare Domain
+- Look for 
+- _AI generated, untested_
+```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=22 earliest=-5h
+| eval Host=coalesce(ComputerName, host)
+| eval Domain=lower(QueryName)
+| stats dc(Host) as HostCount
+        values(Host) as Hosts
+        values(Image) as Processes
+        values(QueryResults) as ResolvedIPs
+        count as DNSQueries
+        by Domain
+| where HostCount<=3
+| sort HostCount -DNSQueries
+```
 
 ## SEP Monitoring
 
@@ -680,24 +727,36 @@ index=ubuntu_hosts source="/var/log/auth.log*" "COMMAND="
 | table _time host _raw
 ```
 
+### Persistence - Crontab Modification
+- Monitor crontab replacement and deletions
+- _AI generated, untested_
+```
+index=ubuntu_hosts source="/var/log/syslog*" "crontab"
+| regex _raw="crontab\[\d+\]:.*(REPLACE|DELETE)"
+| table _time host _raw
+| sort -_time
+```
+
+### Persistence - Suspicious cron executions
+- Suspicious cron executions via keywords
+- _AI generated, untested_
+```
+index=linux source="/var/log/syslog*" "CRON" "CMD"
+| rex field=_raw "CRON\[\d+\]: \((?<User>[^)]+)\) CMD \((?<Command>.*)\)"
+| where match(lower(Command), "(/tmp/|/dev/shm/|curl|wget|base64|bash -c|python -c)")
+| table _time host User Command
+| sort -_time
+```
 
 ### Persistence - Bash Shell Startup File Modification
 - Look for modification to bash config files
 - _AI generated, untested_
 ```
-index=linux source="/var/log/auth.log*" "COMMAND=" 
-| where match(lower(_raw),"command=.*([.]bashrc|[.]profile|/etc/profile[.]d/|/etc/bash[.]bashrc|/etc/rc[.]local)") 
-| table _time host _raw
-```
-
-
-### Persistence / Privilege Escalation - SUID SGID Modification
-- Look for sudo commands attempting to set SUID or SGID permissions on files
-- _AI generated, untested_
-```
-index=linux source="/var/log/auth.log*" "COMMAND=" 
-| where match(_raw,"(?i)COMMAND=.*chmod.*(u[+]s\|[2467][0-7]{3})") 
-| table _time host _raw
+index=linux source="/var/log/auth.log*" "COMMAND="
+| rex field=_raw "COMMAND=(?<Command>.*)"
+| where match(lower(Command), "([.]bashrc|[.]profile|/etc/profile|/etc/bash[.]bashrc|/etc/rc[.]local)")
+| table _time host Command _raw
+| sort -_time
 ```
 
 
@@ -708,10 +767,6 @@ index=ubuntu_hosts source="/var/log/auth.log*" (usermod OR gpasswd OR adduser)
 | where match(_raw,"(?i)(add.*to group \|group.*)(sudo\|wheel\|adm)") 
 | table _time host _raw
 ```
-
-
-
-
 
 ## Network Patterns
 - Look for high amount of ports accessed from single host
