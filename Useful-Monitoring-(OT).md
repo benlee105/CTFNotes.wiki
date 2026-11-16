@@ -1,8 +1,12 @@
-## Preamble
+## Preamble & Useful Links
 1. Content below in Kibana Query Language, unless otherwise specified.
 2. Sample Kibana Query Language examples can be found [here](https://docs.publishing.service.gov.uk/manual/kibana.html) as well as [here](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql#_combining_multiple_queries)
 3. SANS [Network Forensics Poster](https://github.com/deepanshusood/SANS-Posters/blob/main/36.%20Network%20Forensics%20Poster.pdf) for tips on ELK, Arkime & suspicious behaviour in network traffic
 
+## Sample Incident Tracker
+| Activity ID | Activity Date | Activity Time | Query Used | Log Source | IT or OT | Observations |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 01 | YYYY-MM-DD | HH:MM:SS | Link to Query | OpenEMR Web Logs | IT | Observed potential PHP webshell activity in web logs |
 
 ## Persistence - OpenEMR Audit Logs 
 - Monitor creation of user in OpenEMR
