@@ -3,7 +3,7 @@
 2. Sysmon EventCodes can be found [here](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) 
 3. SANS [Hunt Evil Poster](https://github.com/deepanshusood/SANS-Posters/blob/main/44.%20Hunt%20Evil.pdf) for tips on malicious behaviour in Windows
 4. SANS [Network Forensics Poster](https://github.com/deepanshusood/SANS-Posters/blob/main/36.%20Network%20Forensics%20Poster.pdf) for tips on ELK, Arkime & suspicious behaviour in network traffic
-5. SANS [Intrusion Discovery Cheatsheet](https://github.com/deepanshusood/SANS-Posters/blob/main/61.%20Intrusion%20Discovery%20Cheat%20Sheet%20for%20Linux.pdf) for a quick review on what attackers target on Linux systems
+5. SANS [Linux Intrusion Discovery Cheatsheet](https://github.com/deepanshusood/SANS-Posters/blob/main/61.%20Intrusion%20Discovery%20Cheat%20Sheet%20for%20Linux.pdf) for a quick review on what attackers target on Linux systems
   
 
 ## Initial Access & Foothold
