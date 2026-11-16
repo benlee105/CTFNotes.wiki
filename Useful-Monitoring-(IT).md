@@ -6,6 +6,12 @@
 5. SANS [Linux Intrusion Discovery Cheatsheet](https://github.com/deepanshusood/SANS-Posters/blob/main/61.%20Intrusion%20Discovery%20Cheat%20Sheet%20for%20Linux.pdf) for a quick review on what attackers target on Linux systems
   
 
+## Sample Incident Tracker to use
+| Activity ID | Activity Date | Activity Time | Query Used | Log Source | IT or OT | Observations |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 01 | YYYY-MM-DD | HH:MM:SS | Link to Query | IIS Logs | IT | Observed w3wp.exe spawning cmd.exe and running commands |
+
+
 ## Initial Access & Foothold
   
 ### Exchange/Email - Monitor mass email spam
