@@ -336,6 +336,29 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
 | sort -UniquePorts
 ```
   
+### Discovery - SMB Share Scanning
+- Look for potential SMB share scanning attempts
+- _AI generated, untested_
+```
+source="WinEventLog:Security" EventCode=5140
+| eval src=coalesce(IpAddress,SourceAddress,Source_Network_Address)
+| eval Share=coalesce(ShareName,Share_Name)
+| where isnotnull(src) AND isnotnull(Share)
+| eval ServerShare=ComputerName."\\".Share
+| bin _time span=5m
+| stats count as AccessEvents
+        dc(ComputerName) as UniqueServers
+        dc(ServerShare) as UniqueShares
+        values(ComputerName) as ServerNames
+        values(Share) as ShareNames
+        values(ServerShare) as ServerShares
+        values(SubjectUserName) as Accounts
+        by _time src
+| where UniqueShares>=5
+| table _time src AccessEvents UniqueServers UniqueShares ServerNames ShareNames ServerShares Accounts
+| sort -UniqueShares
+```
+
 ### Persistence - Startup Folder
 - Persistence in startup folders
 - _AI generated, untested_
@@ -436,11 +459,11 @@ source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
 ```
   
   
-### Lateral Movement - Monitor Successful Network & RDP Logons
+### Lateral Movement - Monitor Successful RDP Logons
 - Look for lateral movement
 - _AI generated, untested_
 ```
-index=windows EventCode=4624 (LogonType=3 OR LogonType=10)
+index=windows EventCode=4624 LogonType=10
 | eval SourceIP=coalesce(IpAddress,Source_Network_Address)
 | stats count as Logons
         values(TargetUserName) as Accounts
@@ -448,7 +471,7 @@ index=windows EventCode=4624 (LogonType=3 OR LogonType=10)
         by ComputerName LogonType
 | sort -Logons
 ```
-  
+
 
 ### Lateral Movement - Monitor Failed Windows logons by source IP
 - Look for brute force or password sprays in network
